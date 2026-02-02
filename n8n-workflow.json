@@ -1,0 +1,3875 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "patient-submitter",
+              "name": "patient_submitter_name",
+              "value": "={{ $('Report Submission3').item.json.body.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "patient-name",
+              "name": "patient_patient_name",
+              "value": "={{ $json.patient.name }}",
+              "type": "string"
+            },
+            {
+              "id": "1bf35aa5-7db4-4014-879a-fc72d8421b01",
+              "name": "patients_nickname",
+              "value": "={{ $('Report Submission3').item.json.body.patients_nickname }}",
+              "type": "string"
+            },
+            {
+              "id": "patient-relation",
+              "name": "patient_relation",
+              "value": "={{ $('Report Submission3').item.json.body.Relation }}",
+              "type": "string"
+            },
+            {
+              "id": "patient-age",
+              "name": "patient_age",
+              "value": "={{ $json.patient.age }}",
+              "type": "string"
+            },
+            {
+              "id": "patient-gender",
+              "name": "patient_gender",
+              "value": "={{ $json.patient.gender }}",
+              "type": "string"
+            },
+            {
+              "id": "report-lab-name",
+              "name": "report_lab_name",
+              "value": "={{ $json.lab.lab_name }}",
+              "type": "string"
+            },
+            {
+              "id": "report-lab-no",
+              "name": "report_lab_no",
+              "value": "={{ $json.patient.patient_id || $json.lab.lab_no }}",
+              "type": "string"
+            },
+            {
+              "id": "report-collection-date",
+              "name": "report_collection_date",
+              "value": "={{ $json.lab.collection_date }}",
+              "type": "string"
+            },
+            {
+              "id": "report-date",
+              "name": "report_report_date",
+              "value": "={{ $json.lab.report_date }}",
+              "type": "string"
+            },
+            {
+              "id": "report-filename",
+              "name": "report_original_filename",
+              "value": "={{ $('Report Submission3').item.binary['Enter_report'].fileName }}",
+              "type": "string"
+            },
+            {
+              "id": "report-state",
+              "name": "report_processing_state",
+              "value": "={{ $json.processing_state }}",
+              "type": "string"
+            },
+            {
+              "id": "report-confidence",
+              "name": "report_confidence",
+              "value": "={{ $json.confidence }}",
+              "type": "number"
+            },
+            {
+              "id": "report-json",
+              "name": "report_raw_json",
+              "value": "={{ JSON.stringify($json) }}",
+              "type": "string"
+            },
+            {
+              "id": "tests-array",
+              "name": "tests",
+              "value": "={{ $json.tests }}",
+              "type": "array"
+            },
+            {
+              "id": "report-submitter",
+              "name": "report_submitter_name",
+              "value": "={{ $('Report Submission3').item.json.body.Name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        1312
+      ],
+      "id": "3c8856b9-42f5-4f78-bbd4-17c5f32cca3d",
+      "name": "Structure Data"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n.codebyte.solutions/webhook/backend-db-write",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "patient_submitter_name",
+              "value": "={{ $json.patient_submitter_name }}"
+            },
+            {
+              "name": "patient_patient_name",
+              "value": "={{ $json.patient_patient_name }}"
+            },
+            {
+              "name": "patient_relation",
+              "value": "={{ $json.patient_relation }}"
+            },
+            {
+              "name": "patient_age",
+              "value": "={{ $json.patient_age }}"
+            },
+            {
+              "name": "patient_gender",
+              "value": "={{ $json.patient_gender }}"
+            },
+            {
+              "name": "report_lab_name",
+              "value": "={{ $json.report_lab_name }}"
+            },
+            {
+              "name": "report_lab_no",
+              "value": "={{ $json.report_lab_no }}"
+            },
+            {
+              "name": "report_collection_date",
+              "value": "={{ $json.report_collection_date }}"
+            },
+            {
+              "name": "report_report_date",
+              "value": "={{ $json.report_report_date }}"
+            },
+            {
+              "name": "report_original_filename",
+              "value": "={{ $json.report_original_filename }}"
+            },
+            {
+              "name": "report_processing_state",
+              "value": "={{ $json.report_processing_state }}"
+            },
+            {
+              "name": "report_confidence",
+              "value": "={{ $json.report_confidence }}"
+            },
+            {
+              "name": "report_raw_json",
+              "value": "={{ $json.report_raw_json }}"
+            },
+            {
+              "name": "tests",
+              "value": "={{ $json.tests }}"
+            },
+            {
+              "name": "report_submitter_name",
+              "value": "={{ $json.report_submitter_name }}"
+            },
+            {
+              "name": "patients_nickname",
+              "value": "={{ $json.patients_nickname }}"
+            },
+            {
+              "name": "user_id",
+              "value": "={{ $('Report Submission3').item.json.body.user_id }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        1312
+      ],
+      "id": "f707f7bd-e17c-41c4-93da-7e69831ce541",
+      "name": "Send to Backend"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO public.uploaded_files (\n  patient_id,\n  report_id,\n  filename,\n  s3_key\n)\nVALUES (\n  NULL,\n  NULL,\n  $1,\n  $2\n)\nRETURNING *;\n",
+        "options": {
+          "queryReplacement": "={{ $json.Key }},{{ $json.Key }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -224,
+        1008
+      ],
+      "id": "a148c79b-3790-4a14-a32f-bddc60490006",
+      "name": "Insert Upload Record",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "report",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        1200
+      ],
+      "id": "f43dd3bc-8295-4296-bc73-739f4669af8a",
+      "name": "Report Submission3",
+      "webhookId": "report-intake"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        1312
+      ],
+      "id": "1f7bd7a6-73c8-493f-a4e6-a73d302b9f00",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "text": "=Extract medical lab report data with exact accuracy.\n\n**CRITICAL RULE - TEST NAMES:**\nExtract test names EXACTLY as written in the report:\n- \"TOTAL CHOLESTEROL\" → \"TOTAL CHOLESTEROL\" (not \"Cholesterol\")\n- \"WBC Count\" → \"WBC Count\" (not \"WBC\" or \"White Blood Cell\")\n- \"HDL CHOLESTEROL\" → \"HDL CHOLESTEROL\" (not \"HDL\")\n- Keep ALL words, abbreviations, capitalization, spacing\n- NO normalization, standardization, or abbreviation\n\n**EXTRACT:**\n\n**Patient:** patient_id, name, age (calculate present age using today's date from DOB if missing), dob, gender, address, contact\n\n**Lab:** lab_name, lab_no, lab_address, lab_phone, collection_date, received_date, report_date (YYYY-MM-DD format)\n\n**Tests (ALL tests from ALL pages):**\n1. **test_name**: EXACT as printed (see critical rule above)\n2. **test_code**: Test/CPT code if present\n3. **specimen**: Type (Blood, Serum, Urine, etc.)\n4. **result_value**: NUMBER for numeric, STRING for qualitative\n5. **unit**: Measurement unit (mg/dL, g/dL, %, etc.)\n6. **normalized_value**: Numeric conversion (Null if non-numeric)\n7. **reference_range**: { \"low\": NUMBER, \"high\": NUMBER, \"unit\": STRING } or Null\n8. **qualitative_result**: \"Positive\", \"Negative\", \"H\", \"L\", etc. or Null\n9. **interpretation**: Clinical notes for this test or Null\n10. **method**: Testing method or Null\n11. **comments**: Additional notes or Null\n12. **page**: Page number (integer)\n13. **confidence**: 0-1 score\n\n**CRITICAL: DO NOT extract reference tables, guidelines, or interpretation guides as test results**\n- Skip rows that show treatment guidelines (e.g., \"Low Risk\", \"Moderate Risk\", \"High Risk\")\n- Skip recommendation tables (e.g., \"Category A\", \"Category B\")\n- Skip footnotes and legends\n- Only extract ACTUAL patient test results with measured values\n- If a row has no actual measured result value, it's likely NOT a test result\n\n**Output JSON:**\n```json\n{\n  \"processing_state\": \"success\",\n  \"confidence\": 0.98,\n  \"errors\": [],\n  \"patient\": { \"patient_id\": \"...\", \"name\": \"...\", \"age\": \"45 years\", \"dob\": \"YYYY-MM-DD\", \"gender\": \"...\", \"address\": Null, \"contact\": Null },\n  \"lab\": { \"lab_name\": \"...\", \"lab_no\": \"...\", \"lab_address\": Null, \"lab_phone\": \"...\", \"collection_date\": \"YYYY-MM-DD\", \"received_date\": \"YYYY-MM-DD\", \"report_date\": \"YYYY-MM-DD\" },\n  \"tests\": [\n    {\n      \"test_name\": \"TOTAL CHOLESTEROL\",\n      \"test_code\": Null,\n      \"specimen\": \"Serum\",\n      \"result_value\": 180,\n      \"unit\": \"mg/dL\",\n      \"normalized_value\": 180,\n      \"reference_range\": { \"low\": 125, \"high\": 200, \"unit\": \"mg/dL\" },\n      \"qualitative_result\": Null,\n      \"interpretation\": Null,\n      \"method\": \"Enzymatic\",\n      \"comments\": Null,\n      \"page\": 1,\n      \"confidence\": 0.99\n    }\n  ],\n  \"version\": \"1.0\",\n  \"extraction_timestamp\": \"2024-10-28T12:00:00Z\"\n}\n```\n\n**Rules:**\n- Extract ALL tests from ALL pages\n- Dates in YYYY-MM-DD format\n- Age should be calculated or identified properly and should be put. Age is always present in a report, either in years format or Date of birth format. If age is specified use that only, do not calculate. If it is not specified only then calculate.\n- All the json values should start with cpital letter.\n- Identify the gender and if in tests the range is different for different gender then select based on the gender of patient\n- If the entire given input is not related to medical report, return everywhere as \"Not a medical data\"\n- Use \"No Data available\" for missing fields\n- Numeric values must be numbers, not strings\n- For \"<5.0\" → result_value: \"<5.0\", normalized_value: 5.0\n- For historical tests, keep original test_name, note date in comments\n- Process multi-page reports completely",
+        "inputType": "binary",
+        "binaryPropertyName": "Enter_report",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        1216
+      ],
+      "id": "bcf45746-bfec-4b36-b33a-b2cb47ed5ebf",
+      "name": "Gemini Extract Report",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "l54jmg3cPa5r5dcm",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clean Gemini's markdown-wrapped JSON response\nconst geminiOutput = $input.first().json.value?.[0] || $input.first().json;\n\n// Get the text content\nlet textContent = geminiOutput.content?.parts?.[0]?.text || geminiOutput.text || '';\n\n// Remove markdown code blocks\ntextContent = textContent.trim();\n\n// Remove ```json at the start\nif (textContent.startsWith('```json')) {\n  textContent = textContent.substring(7);\n}\n\n// Remove ``` at the start (if no 'json' keyword)\nif (textContent.startsWith('```')) {\n  textContent = textContent.substring(3);\n}\n\n// Remove ``` at the end\nif (textContent.endsWith('```')) {\n  textContent = textContent.substring(0, textContent.length - 3);\n}\n\n// Trim whitespace\ntextContent = textContent.trim();\n\n// FIX: Remove leading zeros from numbers (invalid JSON)\n// This fixes cases like: \"result_value\": 07 -> \"result_value\": 7\ntextContent = textContent.replace(/:\\s*0(\\d+)/g, ': $1');\n\n// Parse the JSON\nlet parsedData;\ntry {\n  parsedData = JSON.parse(textContent);\n} catch (e) {\n  // Try to extract JSON from text if direct parse fails\n  const jsonMatch = textContent.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    try {\n      parsedData = JSON.parse(jsonMatch[0]);\n    } catch (e2) {\n      throw new Error('Failed to parse JSON from Gemini response: ' + e2.message);\n    }\n  } else {\n    throw new Error('Failed to parse JSON from Gemini response: ' + e.message);\n  }\n}\n\n// Add required fields if missing\nif (!parsedData.version) {\n  parsedData.version = '1.0';\n}\n\nif (!parsedData.extraction_timestamp) {\n  parsedData.extraction_timestamp = new Date().toISOString();\n}\n\nif (!parsedData.errors) {\n  parsedData.errors = [];\n}\n\n// Return the PARSED object directly\nreturn [{\n  json: parsedData\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1312
+      ],
+      "id": "e4fc3f9b-cfe1-4131-89da-03d6fd6c0289",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "backend-db-write",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        1696
+      ],
+      "id": "ba0f66cf-ce28-464f-b2a7-60b8e414bc32",
+      "name": "backend-db-write",
+      "webhookId": "backend-intake"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO patients (submitter_name, patient_name, patients_nickname, relation, age, gender)\nVALUES ($1, $2, $3, $4, $5, $6)\nON CONFLICT (submitter_name, patients_nickname, relation)\nDO UPDATE SET age = EXCLUDED.age, gender = EXCLUDED.gender\nRETURNING id",
+        "options": {
+          "queryReplacement": "={{ $json.body.patient_submitter_name }}, {{ $json.body.patient_patient_name }}, {{ $json.body.patients_nickname }}, {{ $json.body.patient_relation }}, {{ $json.body.patient_age }}, {{ $json.body.patient_gender }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -448,
+        1696
+      ],
+      "id": "210a0e65-e14b-42e0-ac3e-ff9a431004e9",
+      "name": "Insert Patient",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO reports (patient_id, submitter_name, patients_nickname, lab_name, lab_no, collection_date, report_date, original_filename, processing_state, confidence, raw_json)\nVALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ $('Insert Patient').item.json.id }}, {{ $('backend-db-write').item.json.body.patient_submitter_name }}, {{ $('backend-db-write').item.json.body.patients_nickname }}, {{ $('backend-db-write').item.json.body.report_lab_name }}, {{ $('backend-db-write').item.json.body.report_lab_no }}, {{ $('backend-db-write').item.json.body.report_collection_date }}, {{ $('backend-db-write').item.json.body.report_report_date }}, {{ $('backend-db-write').item.json.body.report_original_filename }}, {{ $('backend-db-write').item.json.body.report_processing_state }}, {{ $('backend-db-write').item.json.body.report_confidence }}, {{ $('backend-db-write').item.json.body.report_raw_json }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -16,
+        1696
+      ],
+      "id": "bde9f652-a336-4ae9-9c80-51885a2c8939",
+      "name": "Insert Report",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.first().json;\nconst testNames = inputData.unique_test_names || [];\n\nif (testNames.length === 0) {\n  return [{\n    json: {\n      query: 'SELECT NULL::text as test_name_key, NULL::text as mapped_loinc_num, NULL::text as mapped_name, NULL::numeric as similarity WHERE false;',\n      unique_test_names: []\n    }\n  }];\n}\n\nconst testArray = testNames.map(t => `'${String(t).replace(/'/g, \"''\")}'`).join(', ');\n\nconst query = `WITH test_names AS (\n  SELECT unnest(ARRAY[${testArray}]::text[]) AS test_name\n),\ncached AS (\n  SELECT \n    LOWER(tn.test_name) as test_name_key,\n    lm.mapped_loinc_num,\n    lm.mapped_name,\n    lm.similarity\n  FROM test_names tn\n  LEFT JOIN loinc_mappings lm ON LOWER(lm.incoming_name) = LOWER(tn.test_name)\n)\nSELECT * FROM cached;`;\n\nreturn [{\n  json: {\n    ...inputData,\n    query: query\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        1696
+      ],
+      "id": "89d22e65-c677-4113-8a83-f297289f00ad",
+      "name": "Prepare Cache Query"
+    },
+    {
+      "parameters": {
+        "jsCode": "const uncachedTests = $input.first().json.uncached_tests || [];\n\nif (uncachedTests.length === 0) {\n  return [{\n    json: {\n      batch_queries: [],\n      has_tests: false\n    }\n  }];\n}\n\n// Split into batches of 10 tests\nconst BATCH_SIZE = 10;\nconst batches = [];\n\nfor (let i = 0; i < uncachedTests.length; i += BATCH_SIZE) {\n  const batch = uncachedTests.slice(i, i + BATCH_SIZE);\n  const testArray = batch.map(t => `'${String(t).replace(/'/g, \"''\")}'`).join(', ');\n  \n  const query = `WITH test_names AS (\n  SELECT unnest(ARRAY[${testArray}]::text[]) AS test_name\n),\nranked_matches AS (\n  SELECT DISTINCT ON (tn.test_name)\n    tn.test_name as original_name,\n    l.loinc_num,\n    l.shortname,\n    l.display_name,\n    GREATEST(\n      similarity(l.component, tn.test_name),\n      similarity(l.shortname, tn.test_name),\n      similarity(l.relatednames2, tn.test_name),\n      similarity(l.display_name, tn.test_name)\n    ) AS sim\n  FROM test_names tn\n  CROSS JOIN loinc l\n  ORDER BY tn.test_name, sim DESC\n)\nSELECT * FROM ranked_matches;`;\n  \n  batches.push({ query: query });\n}\n\n// Return array of batch queries\nreturn batches.map(b => ({ json: b }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        1552
+      ],
+      "id": "1eea4a20-501e-4000-b09c-d7a09e8ba19e",
+      "name": "Prepare LOINC Query"
+    },
+    {
+      "parameters": {
+        "jsCode": "const loincResults = $input.all().map(item => item.json);\nconst insertData = [];\n\nloincResults.forEach(row => {\n  const manualReview = row.sim < 0.4;\n  insertData.push({\n    incoming_name: row.original_name,\n    mapped_loinc_num: row.loinc_num,\n    mapped_name: row.shortname || row.display_name,\n    similarity: row.sim,\n    manual_review: manualReview\n  });\n});\n\nreturn [{\n  json: {\n    insert_data: insertData,\n    loinc_results: loincResults\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        1552
+      ],
+      "id": "096895b2-cd8f-4044-b325-718d0258d6e7",
+      "name": "Prepare Cache Insert Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "const insertData = $input.first().json.insert_data || [];\n\nif (insertData.length === 0) {\n  return [{\n    json: {\n      query: 'SELECT 1 WHERE false;',\n      insert_data: []\n    }\n  }];\n}\n\nconst values = insertData.map(row => {\n  const incoming = String(row.incoming_name).replace(/'/g, \"''\");\n  const loinc = row.mapped_loinc_num ? `'${String(row.mapped_loinc_num).replace(/'/g, \"''\")}'` : 'NULL';\n  const name = row.mapped_name ? `'${String(row.mapped_name).replace(/'/g, \"''\")}'` : 'NULL';\n  const sim = row.similarity != null ? row.similarity : 'NULL';\n  const review = row.manual_review ? 'true' : 'false';\n  \n  return `('${incoming}', ${loinc}, ${name}, ${sim}, ${review})`;\n}).join(',\\n  ');\n\nconst query = `INSERT INTO loinc_mappings (incoming_name, mapped_loinc_num, mapped_name, similarity, manual_review)\nVALUES\n  ${values}\nON CONFLICT (LOWER(incoming_name)) DO UPDATE SET\n  mapped_loinc_num = EXCLUDED.mapped_loinc_num,\n  mapped_name = EXCLUDED.mapped_name,\n  similarity = EXCLUDED.similarity,\n  manual_review = EXCLUDED.manual_review\nRETURNING *;`;\n\nreturn [{\n  json: {\n    ...$input.first().json,\n    query: query\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2656,
+        1552
+      ],
+      "id": "17bbcb98-c989-4fc2-a006-34c98a33e835",
+      "name": "Prepare Cache Insert Query"
+    },
+    {
+      "parameters": {
+        "jsCode": "const tests = $input.first().json.processed_tests || [];\n\nif (tests.length === 0) {\n  return [{\n    json: {\n      query: 'SELECT 1 WHERE false;',\n      processed_tests: []\n    }\n  }];\n}\n\nconst values = tests.map(t => {\n  const escapeStr = (s) => s != null ? `'${String(s).replace(/'/g, \"''\")}'` : 'NULL';\n  const escapeNum = (n) => n != null ? n : 'NULL';\n\n  return `(\n    '${t.report_id}',\n    '${t.patient_id}',\n    ${escapeStr(t.test_name)},\n    ${escapeStr(t.test_category)},\n    ${escapeStr(t.result_value)},\n    ${escapeNum(t.numeric_value)},\n    ${escapeStr(t.unit)},\n    ${escapeNum(t.ref_low)},\n    ${escapeNum(t.ref_high)},\n    ${escapeStr(t.flag)},\n    ${escapeStr(t.test_date)},\n    ${escapeStr(t.loinc_code)},\n    ${escapeStr(t.original_name)},\n    ${escapeStr(t.standard_test_name)},\n    ${escapeNum(t.similarity_score)},\n    ${escapeStr(t.group_key)},\n    ${escapeStr(t.match_type)},\n    ${escapeNum(t.match_confidence)},\n    ${escapeStr(t.match_color)},\n    ${escapeStr(t.canonical_test_key)}\n  )`;\n}).join(',\\n  ');\n\nconst query = `INSERT INTO test_results (\n  report_id,\n  patient_id,\n  test_name,\n  test_category,\n  result_value,\n  numeric_value,\n  unit,\n  ref_low,\n  ref_high,\n  flag,\n  test_date,\n  loinc_code,\n  original_name,\n  standard_test_name,\n  similarity_score,\n  group_key,\n  match_type,\n  match_confidence,\n  match_color,\n  canonical_test_key\n)\nVALUES\n  ${values};`;\n\nreturn [{\n  json: {\n    query,\n    processed_tests: tests\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3968,
+        1696
+      ],
+      "id": "47d6e896-cdf2-4e8b-a4f3-99dd38c6f894",
+      "name": "Prepare Test Insert Query"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, filename, created_at\nFROM public.uploaded_files\nWHERE filename = $1\nORDER BY created_at DESC\nLIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ $('backend-db-write').item.json.body.report_original_filename }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        208,
+        1696
+      ],
+      "id": "64111e82-b359-4916-86a8-ce79f0315abb",
+      "name": "Find Upload Record1",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE public.uploaded_files\nSET patient_id = $1, report_id = $2\nWHERE id = $3\nRETURNING id, patient_id, report_id, filename, created_at;",
+        "options": {
+          "queryReplacement": "={{ $('Insert Patient').item.json.id }}, {{ $('Insert Report').item.json.id }}, {{ $json.id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        432,
+        1696
+      ],
+      "id": "6eeb141d-713a-4160-8ce0-304493e34ec8",
+      "name": "Link Upload to Report1",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Batch prepare all tests with LOINC lookups\nconst webhookData = $('backend-db-write').first().json;\nconst tests = webhookData.body?.tests || [];\n\nconst reportId = $('Insert Report').first().json.id;\nconst patientId = $('Insert Patient').first().json.id;\nconst testDate = webhookData.body?.report_collection_date || null;\n\nconsole.log('Tests found:', tests.length);\nconsole.log('Report ID:', reportId);\nconsole.log('Patient ID:', patientId);\n\nconst uniqueTestNames = [...new Set(tests.map(t => t.test_name).filter(Boolean))];\n\nreturn [{\n  json: {\n    tests: tests,\n    unique_test_names: uniqueTestNames,\n    report_id: reportId,\n    patient_id: patientId,\n    test_date: testDate\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        1696
+      ],
+      "id": "10b95ead-493e-4518-bb49-5e1c869ba3a1",
+      "name": "Prepare Batch Processing1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $json.query }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1312,
+        1696
+      ],
+      "id": "0bff7b26-7ff9-4e6b-8458-fbf7150dc5ac",
+      "name": "Batch Cache Check1",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allTests = $('Prepare Batch Processing1').first().json.unique_test_names;\nconst cachedResults = $input.all().map(item => item.json);\n\nconst cacheMap = {};\ncachedResults.forEach(row => {\n  if (row.mapped_loinc_num) {\n    cacheMap[row.test_name_key] = {\n      loinc_num: row.mapped_loinc_num,\n      shortname: row.mapped_name,\n      sim: row.similarity\n    };\n  }\n});\n\nconst uncached = allTests.filter(name => {\n  return !cacheMap[name.toLowerCase()];\n});\n\nreturn [{\n  json: {\n    cache_map: cacheMap,\n    uncached_tests: uncached,\n    has_uncached: uncached.length > 0\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        1696
+      ],
+      "id": "0e8f5f52-ccfd-46dd-b898-6a9d3759506f",
+      "name": "Identify Uncached1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5a06e272-f712-4cfa-9bd4-92673c1f7eb0",
+              "leftValue": "={{ $json.has_uncached }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        1696
+      ],
+      "id": "77eadcda-4c51-44e3-b6df-e6cb394de489",
+      "name": "Has Uncached?1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $json.query }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2208,
+        1552
+      ],
+      "id": "e1ee7217-1de1-4b6a-ac94-024078d7e577",
+      "name": "Batch LOINC Lookup1",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $json.query }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2880,
+        1552
+      ],
+      "id": "eac97d28-45df-4153-a09d-9b89a3cc406d",
+      "name": "Batch Cache Insert1",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3104,
+        1696
+      ],
+      "id": "f3e0730c-9d00-4df4-aed7-57f91c6c22bd",
+      "name": "Merge LOINC Data1"
+    },
+    {
+      "parameters": {
+        "jsCode": "/* =========================================================\n   HELPERS\n========================================================= */\n\nfunction normalize(str) {\n  return String(str || '')\n    .toLowerCase()\n    .replace(/[^a-z0-9]/g, '');\n}\n\nfunction similarity(a, b) {\n  if (!a || !b) return 0;\n  if (a === b) return 1;\n  const len = Math.max(a.length, b.length);\n  let same = 0;\n  for (let i = 0; i < Math.min(a.length, b.length); i++) {\n    if (a[i] === b[i]) same++;\n  }\n  return same / len;\n}\n\nfunction categorizeTest(testName) {\n  if (!testName) return 'Other';\n  const n = testName.toLowerCase();\n  if (n.includes('hemoglobin') || n.includes('rbc') || n.includes('wbc') || n.includes('platelet')) return 'CBC';\n  if (n.includes('cholesterol') || n.includes('hdl') || n.includes('ldl') || n.includes('triglyceride')) return 'Lipid Profile';\n  if (n.includes('sgot') || n.includes('sgpt') || n.includes('bilirubin')) return 'LFT';\n  if (n.includes('urine') || n.includes('ph') || n.includes('protein') || n.includes('glucose')) return 'Urine Analysis';\n  return 'Other';\n}\n\nfunction assignCanonicalKey(test) {\n  const name = normalize(test.test_name);\n  const category = normalize(test.test_category);\n\n  if (category.includes('cbc')) {\n    if (name.includes('hemoglobin') || name === 'hb') return 'CBC:HEMOGLOBIN';\n    if (name.includes('rbc')) return 'CBC:RBC';\n    if (name.includes('wbc')) return 'CBC:WBC';\n    if (name.includes('platelet')) return 'CBC:PLATELET';\n    if (name.includes('hematocrit') || name.includes('pcv')) return 'CBC:HEMATOCRIT';\n    if (name === 'mcv' || name.includes('meancorpuscularvolume')) return 'CBC:MCV';\n    if (name === 'mch' || name.includes('meancorpuscularhemoglobin')) return 'CBC:MCH';\n    if (name === 'mchc' || name.includes('meancorpuscularhemoglobinconcentration')) return 'CBC:MCHC';\n    if (name.includes('rdw')) return 'CBC:RDW';\n    if (name.includes('mpv')) return 'CBC:MPV';\n    if (name.includes('neutrophil')) return 'CBC:NEUTROPHILS';\n    if (name.includes('lymphocyte')) return 'CBC:LYMPHOCYTES';\n    if (name.includes('monocyte')) return 'CBC:MONOCYTES';\n    if (name.includes('eosinophil')) return 'CBC:EOSINOPHILS';\n    if (name.includes('basophil')) return 'CBC:BASOPHILS';\n  }\n\n  if (name.includes('glucose')) return 'METABOLIC:GLUCOSE';\n  if (name.includes('creatinine')) return 'RENAL:CREATININE';\n  if (name.includes('urea')) return 'RENAL:UREA';\n\n  return null;\n}\n\n/* =========================================================\n   INPUT\n========================================================= */\n\nconst batchData = $('Prepare Batch Processing1').first().json;\nconst cacheData = $('Identify Uncached1').first().json;\n\nconst tests = batchData.tests || [];\nconst cacheMap = cacheData.cache_map || {};\nconst reportId = batchData.report_id;\nconst patientId = batchData.patient_id;\nconst testDate = batchData.test_date;\n\n/* =========================================================\n   FUZZY GROUP STORAGE (ONLY FOR FALLBACK)\n========================================================= */\n\nconst fuzzyGroups = {};\n\n/* =========================================================\n   MAIN PROCESSING\n========================================================= */\n\nconst processedTests = tests.map(test => {\n  const normalizedName = test.normalized_test_name;\n  const unitType = test.unit_type;\n  const cacheEntry = cacheMap[normalizedName] || {};\n\n  const numericValue = test.normalized_value != null ? Number(test.normalized_value) : null;\n  const refLow = test.reference_range?.low != null ? Number(test.reference_range.low) : null;\n  const refHigh = test.reference_range?.high != null ? Number(test.reference_range.high) : null;\n\n  let flag = null;\n  if (numericValue != null && (refLow != null || refHigh != null)) {\n    if (refLow != null && numericValue < refLow) flag = 'Low';\n    else if (refHigh != null && numericValue > refHigh) flag = 'High';\n    else flag = 'Normal';\n  }\n\n  /* ---------------- MATCH DECISION ---------------- */\n\n  let group_key = null;\n  let match_type = null;\n  let match_confidence = null;\n  let match_color = null;\n\n  const canonicalKey = assignCanonicalKey({\n    test_name: test.test_name,\n    test_category: categorizeTest(test.test_name),\n    unit: test.unit\n  });\n\n  /* 1️⃣ LOINC (HARD LOCK) */\n  if (cacheEntry.loinc_num) {\n    group_key = `LOINC:${cacheEntry.loinc_num}:${unitType}`;\n    match_type = 'loinc';\n    match_confidence = cacheEntry.sim || 1.0;\n    match_color = 'green';\n  }\n\n  /* 2️⃣ CANONICAL (HARD LOCK) */\n  else if (canonicalKey) {\n    group_key = `CANON:${canonicalKey}:${unitType}`;\n    match_type = 'canonical';\n    match_confidence = 0.9;\n    match_color = 'green';\n  }\n\n  /* 3️⃣ FUZZY (LAST RESORT) */\n  else {\n    const nameKey = normalize(test.test_name);\n\n    let matched = false;\n\n    for (const gKey in fuzzyGroups) {\n      const g = fuzzyGroups[gKey];\n      if (g.unit_type !== unitType) continue;\n\n      const score = similarity(nameKey, g.nameKey);\n      if (score >= 0.9) {\n        group_key = g.group_key;\n        match_type = 'fuzzy';\n        match_confidence = Number(score.toFixed(3));\n        match_color = 'blue';\n        matched = true;\n        break;\n      }\n    }\n\n    if (!matched) {\n      group_key = `FUZZY:${nameKey}:${unitType}`;\n      fuzzyGroups[group_key] = {\n        group_key,\n        nameKey,\n        unit_type: unitType\n      };\n      match_type = 'fuzzy';\n      match_confidence = 1.0;\n      match_color = 'blue';\n    }\n  }\n\n  return {\n    report_id: reportId,\n    patient_id: patientId,\n    test_name: test.test_name,\n    test_category: categorizeTest(test.test_name),\n    result_value: test.result_value,\n    numeric_value: numericValue,\n    unit: test.unit,\n    unit_type: unitType,\n    ref_low: refLow,\n    ref_high: refHigh,\n    flag,\n    test_date: testDate,\n\n    loinc_code: cacheEntry.loinc_num || null,\n    original_name: test.test_name,\n    standard_test_name: cacheEntry.shortname || null,\n    similarity_score: cacheEntry.sim || null,\n\n    canonical_test_key: canonicalKey,\n\n    group_key,\n    match_type,\n    match_confidence,\n    match_color\n  };\n});\n\n/* =========================================================\n   OUTPUT\n========================================================= */\n\nreturn [\n  {\n    json: {\n      processed_tests: processedTests\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3536,
+        1696
+      ],
+      "id": "8ddbb536-90da-4e36-b746-3b9447ab825f",
+      "name": "Process All Tests1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $json.query }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        4192,
+        1696
+      ],
+      "id": "ed0bca7f-ddd2-452d-b8cf-4a305cf1d4ff",
+      "name": "Batch Test Insert1",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'success', message: 'Report processing completed', report_id: $('Insert Report').first().json.id, tests_inserted: $json.processed_tests ? $json.processed_tests.length : 0, patient_id: $('Insert Patient').first().json.id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        4416,
+        1696
+      ],
+      "id": "b5395b69-351d-449d-9310-a6a2cbfef3b9",
+      "name": "Respond to Backend1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.action }}",
+                    "rightValue": "signup",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "bc600933-8cc2-443f-b581-995ff488b33d"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0fa9ce52-3269-4f62-adf4-55c898e1a159",
+                    "leftValue": "={{ $json.body.action }}",
+                    "rightValue": "login",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -448,
+        -640
+      ],
+      "id": "f0d1c191-b985-490f-8600-33e24d294996",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "user",
+          "mode": "list",
+          "cachedResultName": "user"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "disabled": false,
+            "mfaEnabled": false,
+            "email": "={{ $node[\"Webhook Auth-Handler\"].json.body.email }}",
+            "firstName": "={{ $json.body.name.split(\" \")[0] }}",
+            "password": "={{ $json.body.password }}",
+            "lastName": "={{ $node[\"Webhook Auth-Handler\"].json.body.name.split(\" \").slice(1).join(\" \") }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastName",
+              "displayName": "lastName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "password",
+              "displayName": "password",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "personalizationAnswers",
+              "displayName": "personalizationAnswers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "createdAt",
+              "displayName": "createdAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updatedAt",
+              "displayName": "updatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "settings",
+              "displayName": "settings",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "disabled",
+              "displayName": "disabled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mfaEnabled",
+              "displayName": "mfaEnabled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mfaSecret",
+              "displayName": "mfaSecret",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mfaRecoveryCodes",
+              "displayName": "mfaRecoveryCodes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastActiveAt",
+              "displayName": "lastActiveAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "roleSlug",
+              "displayName": "roleSlug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -224,
+        -800
+      ],
+      "id": "92658410-538b-437c-baf6-6b28b00789d3",
+      "name": "Insert rows in a table",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"userExists\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        -896
+      ],
+      "id": "8de5bb0e-18c1-4747-9eac-19b673987f7d",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM public.\"user\" WHERE email = $1",
+        "options": {
+          "queryReplacement": "={{ $node[\"Webhook Auth-Handler\"].json.body.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -224,
+        -448
+      ],
+      "id": "ca99c78f-1cc3-4de6-aab2-391c4ba64ee8",
+      "name": "Execute a SQL query",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fb182f3e-0234-41f8-8a33-742323ef7249",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -448
+      ],
+      "id": "3421f465-b4ce-41e7-9639-9ca6f25acca2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst inputPassword = $('Webhook Auth-Handler').first().json.body.password;\nconst storedPass = $input.first().json.password;\n\n// direct comparison\nif (inputPassword !== storedPass) {\n  return [{\n    json: {\n      error: \"Invalid Credentials\"\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    id: $input.first().json.id,\n    email: $input.first().json.email,\n    firstName: $input.first().json.firstName,\n    lastName: $input.first().json.lastName\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -544
+      ],
+      "id": "4c20cdea-96d5-4284-ae16-611f1e57465f",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        -560
+      ],
+      "id": "9ebc7e19-f94b-4da2-8f21-67bb6c11bdae",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": false, \"error\": \"Invalid credentials\" }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        -352
+      ],
+      "id": "dc5d8af5-cc93-4c89-b9c2-eab5aff34cfc",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "auth-handler",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        -640
+      ],
+      "id": "66b2c11c-f28b-44d9-a16f-9cd5526ec611",
+      "name": "Webhook Auth-Handler",
+      "webhookId": "99a17008-4b83-4785-8a0a-521ba2bc6abc"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2aef4132-cfaa-40d4-9346-4c34ef261a0f",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -800
+      ],
+      "id": "df783cc0-6297-42f5-81d7-13ebfa19529f",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n    \"success\": true,\n    \"userId\": \"{{ $json.id }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        -704
+      ],
+      "id": "7bc3a135-a6ec-4b2f-bf01-5b84e0a50acd",
+      "name": "Respond to Webhook4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7fa89bae-aa31-4706-af5b-0394a444a43e",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        -544
+      ],
+      "id": "3159f102-6bec-42aa-9d97-b5aa3363872d",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $binary.Enter_report.fileExtension }}",
+                    "rightValue": "pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f8bc9000-ec8b-4283-9351-b39b62726b66"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pdf"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "acd1d589-d62f-499f-a162-363446feda8a",
+                    "leftValue": "={{ $binary.Enter_report.fileExtension }}",
+                    "rightValue": "png",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "png"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e885f886-96a2-4b1d-bfc2-dac8e2260eb0",
+                    "leftValue": "={{ $binary.Enter_report.fileExtension }}",
+                    "rightValue": "jpeg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "jpeg"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "93fab640-5ac8-4c4d-bf03-fd75bce40ab4",
+                    "leftValue": "={{ $binary.Enter_report.fileExtension }}",
+                    "rightValue": "jpg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "jpg"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -448,
+        1280
+      ],
+      "id": "be796463-9344-4fc7-9db4-75fdb70c0405",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Extract medical lab report data with exact accuracy.\n\n**CRITICAL RULE - TEST NAMES:**\nExtract test names EXACTLY as written in the report:\n- \"TOTAL CHOLESTEROL\" → \"TOTAL CHOLESTEROL\" (not \"Cholesterol\")\n- \"WBC Count\" → \"WBC Count\" (not \"WBC\" or \"White Blood Cell\")\n- \"HDL CHOLESTEROL\" → \"HDL CHOLESTEROL\" (not \"HDL\")\n- Keep ALL words, abbreviations, capitalization, spacing\n- NO normalization, standardization, or abbreviation\n\n**EXTRACT:**\n\n**Patient:** patient_id, name, age (calculate present age using today's date from DOB if missing), dob, gender, address, contact\n\n**Lab:** lab_name, lab_no, lab_address, lab_phone, collection_date, received_date, report_date (YYYY-MM-DD format)\n\n**Tests (ALL tests from ALL pages):**\n1. **test_name**: EXACT as printed (see critical rule above)\n2. **test_code**: Test/CPT code if present\n3. **specimen**: Type (Blood, Serum, Urine, etc.)\n4. **result_value**: NUMBER for numeric, STRING for qualitative\n5. **unit**: Measurement unit (mg/dL, g/dL, %, etc.)\n6. **normalized_value**: Numeric conversion (null if non-numeric)\n7. **reference_range**: { \"low\": NUMBER, \"high\": NUMBER, \"unit\": STRING } or null\n8. **qualitative_result**: \"Positive\", \"Negative\", \"H\", \"L\", etc. or null\n9. **interpretation**: Clinical notes for this test or null\n10. **method**: Testing method or null\n11. **comments**: Additional notes or null\n12. **page**: Page number (integer)\n13. **confidence**: 0-1 score\n\n**CRITICAL: DO NOT extract reference tables, guidelines, or interpretation guides as test results**\n- Skip rows that show treatment guidelines (e.g., \"Low Risk\", \"Moderate Risk\", \"High Risk\")\n- Skip recommendation tables (e.g., \"Category A\", \"Category B\")\n- Skip footnotes and legends\n- Only extract ACTUAL patient test results with measured values\n- If a row has no actual measured result value, it's likely NOT a test result\n\n**Output JSON:**\n```json\n{\n  \"processing_state\": \"success\",\n  \"confidence\": 0.98,\n  \"errors\": [],\n  \"patient\": { \"patient_id\": \"...\", \"name\": \"...\", \"age\": \"45 years\", \"dob\": \"YYYY-MM-DD\", \"gender\": \"...\", \"address\": null, \"contact\": null },\n  \"lab\": { \"lab_name\": \"...\", \"lab_no\": \"...\", \"lab_address\": null, \"lab_phone\": \"...\", \"collection_date\": \"YYYY-MM-DD\", \"received_date\": \"YYYY-MM-DD\", \"report_date\": \"YYYY-MM-DD\" },\n  \"tests\": [\n    {\n      \"test_name\": \"TOTAL CHOLESTEROL\",\n      \"test_code\": null,\n      \"specimen\": \"Serum\",\n      \"result_value\": 180,\n      \"unit\": \"mg/dL\",\n      \"normalized_value\": 180,\n      \"reference_range\": { \"low\": 125, \"high\": 200, \"unit\": \"mg/dL\" },\n      \"qualitative_result\": null,\n      \"interpretation\": null,\n      \"method\": \"Enzymatic\",\n      \"comments\": null,\n      \"page\": 1,\n      \"confidence\": 0.99\n    }\n  ],\n  \"version\": \"1.0\",\n  \"extraction_timestamp\": \"2024-10-28T12:00:00Z\"\n}\n```\n\n**Rules:**\n- Extract ALL tests from ALL pages\n- Age should be calculated or identified properly and should be put. Age is always present in a report, either in years format or Date of birth format. If age is specified use that only, do not calculate. If it is not specified only then calculate.\n- Dates in YYYY-MM-DD format\n- All the single text key value pairs in the json should have first letter capital. \n- Identify the gender and if in tests the range is different for different gender then select based on the gender of patient\n- If the entire given input is not related to medical report, return everywhere as \"Not a medical data\"\n- Use \"No Data available\" for missing fields\n- Numeric values must be numbers, not strings\n- For \"<5.0\" → result_value: \"<5.0\", normalized_value: 5.0\n- For historical tests, keep original test_name, note date in comments\n- Process multi-page reports completely",
+        "inputType": "binary",
+        "binaryPropertyName": "Enter_report",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        1408
+      ],
+      "id": "0d229114-1430-4e16-9935-fb06791e984e",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7IuCl2u6I0gTjEEL",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  id,\n  patient_id,\n  report_id,\n  filename,\n  s3_key,\n  created_at\nFROM public.uploaded_files\nWHERE\n  (\n    ($1 IS NOT NULL AND $2 IS NOT NULL AND report_id = $1 AND patient_id = $2)\n    OR\n    ($1 IS NOT NULL AND $2 IS NULL AND report_id = $1)\n    OR\n    ($1 IS NULL AND $2 IS NOT NULL AND patient_id = $2)\n  )\nORDER BY created_at DESC\nLIMIT 1;\n",
+        "options": {
+          "queryReplacement": "={{ $json.body.report_id }},{{ $json.body.patient_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5264,
+        752
+      ],
+      "id": "023381e1-e936-462a-b3c3-08119cf7bde1",
+      "name": "Insert Report6",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "upload-report-download",
+        "responseMode": "lastNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        5040,
+        752
+      ],
+      "id": "b50b3bb7-c163-4b27-a5f4-bb7866237e33",
+      "name": "Report Submission2",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  id,\n  patient_id,\n  report_id,\n  filename,\n  s3_key,\n  created_at\nFROM public.uploaded_files\nWHERE\n  (\n    ($1 IS NOT NULL AND $2 IS NOT NULL AND report_id = $1 AND patient_id = $2)\n    OR\n    ($1 IS NOT NULL AND $2 IS NULL AND report_id = $1)\n    OR\n    ($1 IS NULL AND $2 IS NOT NULL AND patient_id = $2)\n  )\nORDER BY created_at DESC\nLIMIT 1;\n",
+        "options": {
+          "queryReplacement": "={{ $json.body.report_id }},{{ $json.body.patient_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -448,
+        -128
+      ],
+      "id": "24901405-1a9d-4c7e-99b6-24872a2dee89",
+      "name": "Insert Report4",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "upload-report-view",
+        "responseMode": "lastNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        -128
+      ],
+      "id": "e87b197a-95f2-4af4-bd29-6b392be82910",
+      "name": "Report Submission1",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "delete-report",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        1920
+      ],
+      "id": "e592a903-ebac-4e07-ac7f-786e41b769c2",
+      "name": "Report Submission",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -224,
+        1920
+      ],
+      "id": "8f1b4e16-3da6-4fcb-a927-ec5138735989",
+      "name": "Respond to Webhook5"
+    },
+    {
+      "parameters": {
+        "jsCode": "/* -------------------------------------------------\n   Helpers\n--------------------------------------------------*/\nfunction normalize(str) {\n  return String(str || '')\n    .toLowerCase()\n    .replace(/[^a-z0-9]/g, '');\n}\n\nfunction similarity(a, b) {\n  if (!a || !b) return 0;\n  if (a === b) return 1;\n  const len = Math.max(a.length, b.length);\n  let same = 0;\n  for (let i = 0; i < Math.min(a.length, b.length); i++) {\n    if (a[i] === b[i]) same++;\n  }\n  return same / len;\n}\n\n/* -------------------------------------------------\n   Input\n--------------------------------------------------*/\nconst batchData = $('Prepare Batch Processing1').first().json;\nconst identifyData = $('Identify Uncached1').first().json;\n\n// cache_map contains LOINC-mapped entries\nconst cacheMap = identifyData.cache_map || {};\nconst tests = batchData.tests || [];\n\n/* -------------------------------------------------\n   Fuzzy grouping store\n--------------------------------------------------*/\nconst fuzzyGroups = {};\n\n/* -------------------------------------------------\n   Compute fuzzy matches ONLY for non-LOINC tests\n--------------------------------------------------*/\nconst fuzzyMatchMap = {};\n\ntests.forEach(test => {\n  const testName = test.test_name;\n  if (!testName) return;\n\n  const lowerName = testName.toLowerCase();\n\n  // Skip if LOINC already exists (strong match)\n  if (cacheMap[lowerName]?.loinc_num) return;\n\n  const nameKey = normalize(testName);\n  const unitKey = normalize(test.unit);\n\n  let matched = false;\n\n  for (const gKey in fuzzyGroups) {\n    const g = fuzzyGroups[gKey];\n\n    const nameSim = similarity(nameKey, g.nameKey);\n    const unitSim = similarity(unitKey, g.unitKey);\n\n    const score = (nameSim * 0.8) + (unitSim * 0.2);\n\n    if (score >= 0.9) {\n      fuzzyMatchMap[lowerName] = {\n        group_key: g.group_key,\n        match_type: 'fuzzy',\n        match_confidence: Number(score.toFixed(3)),\n        match_color: 'blue'\n      };\n      matched = true;\n      break;\n    }\n  }\n\n  if (!matched) {\n    const groupKey = `FUZZY:${nameKey}:${unitKey}`;\n    fuzzyGroups[groupKey] = {\n      group_key: groupKey,\n      nameKey,\n      unitKey\n    };\n\n    fuzzyMatchMap[lowerName] = {\n      group_key: groupKey,\n      match_type: 'fuzzy',\n      match_confidence: 1.0,\n      match_color: 'blue'\n    };\n  }\n});\n\n/* -------------------------------------------------\n   Output\n--------------------------------------------------*/\nreturn [{\n  json: {\n    fuzzy_match_map: fuzzyMatchMap\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3312,
+        1696
+      ],
+      "id": "42893a33-56ca-4809-9e36-19ba34691856",
+      "name": "Compute Secondary Fuzzy Match"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Canonical key already assigned in Process All Tests1\n// This node exists ONLY to pass data forward cleanly\n\nreturn [\n  {\n    json: {\n      processed_tests: $input.first().json.processed_tests\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3744,
+        1696
+      ],
+      "id": "2d1dfeea-2152-4946-959e-76104eb6e522",
+      "name": "Assign Canonical Test Key"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- 1. Delete test results\nDELETE FROM public.test_results\nWHERE report_id = $1;\n\n-- 2. Delete uploaded files\nDELETE FROM public.uploaded_files\nWHERE report_id = $1;\n\n-- 3. Delete the report\nDELETE FROM public.reports\nWHERE id = $1;\n\n-- 4. Delete orphan patients (no reports left)\nDELETE FROM public.patients p\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM public.reports r\n  WHERE r.patient_id = p.id\n);\n",
+        "options": {
+          "queryReplacement": "={{ $json.body.report_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -448,
+        1920
+      ],
+      "id": "daa66520-d47e-491d-93ca-fc1a27291960",
+      "name": "Delete report of a user",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "delete-account",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -656,
+        2128
+      ],
+      "id": "bb2da4a0-ee19-41b5-a138-4c6a3d14d36e",
+      "name": "Report Submission4",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"success\",\n  \"message\": \"Account and all associated data deleted\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -192,
+        2128
+      ],
+      "id": "1465b03e-9353-4f9f-80f3-5ce858a72b27",
+      "name": "Respond to Webhook6"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "BEGIN;\n\n-- 1. Delete test results\nDELETE FROM test_results\nWHERE patient_id IN (\n  SELECT patient_id\n  FROM user_patients\n  WHERE user_id = $1\n);\n\n-- 2. Delete extra_info\nDELETE FROM extra_info\nWHERE patient_id IN (\n  SELECT patient_id\n  FROM user_patients\n  WHERE user_id = $1\n);\n\n-- 3. Delete uploaded files\nDELETE FROM uploaded_files\nWHERE patient_id IN (\n  SELECT patient_id\n  FROM user_patients\n  WHERE user_id = $1\n);\n\n-- 4. Delete reports (CRITICAL – no cascade here)\nDELETE FROM reports\nWHERE patient_id IN (\n  SELECT patient_id\n  FROM user_patients\n  WHERE user_id = $1\n);\n\n-- 5. Delete user-patient links\nDELETE FROM user_patients\nWHERE user_id = $1;\n\n-- 6. Delete patients (now FK-safe)\nDELETE FROM patients\nWHERE id IN (\n  SELECT patient_id\n  FROM user_patients\n  WHERE user_id = $1\n);\n\n-- 7. Delete app-level user record\nDELETE FROM \"user\"\nWHERE id = $1;\n\nCOMMIT;\n",
+        "options": {
+          "queryReplacement": "={{ $json.body.user_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -432,
+        2128
+      ],
+      "id": "6b3d3716-70fd-41bb-b919-7be12a2c81c6",
+      "name": "Delete user data",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "health-monitor-poc-reports",
+        "fileName": "={{$binary.Enter_report.fileName}}",
+        "binaryPropertyName": "Enter_report",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        1008
+      ],
+      "id": "7be517b8-1ee6-4409-92d5-af68c2b1e838",
+      "name": "Upload a file",
+      "credentials": {
+        "aws": {
+          "id": "1Y7HvGE2eRKQMBPD",
+          "name": "codebyte"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT \n    r.id,\n    r.original_filename,\n    r.processing_state,\n    r.created_at,\n    r.collection_date,\n    r.report_date,\n    r.submitter_name,\n    r.lab_name,\n    r.patient_id,\n    p.patients_nickname,\n    p.relation\nFROM reports r\nJOIN patients p ON r.patient_id = p.id\nJOIN user_patients up ON p.id = up.patient_id\nWHERE up.user_id = '{{ $json.body.user_id }}'\nORDER BY r.created_at DESC;",
+        "options": {
+          "queryReplacement": "={{ $json.body.user_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -448,
+        352
+      ],
+      "id": "ef1eea49-c107-41a4-aa90-37e68a341c50",
+      "name": "Insert Report7",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dashboard-data",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        352
+      ],
+      "id": "5367c402-33d5-4c49-824c-d81525fe392f",
+      "name": "Report Submission5",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  p.id,\n  p.patients_nickname,\n  p.relation\nFROM user_patients up\nJOIN patients p ON p.id = up.patient_id\nWHERE up.user_id = $1;\n",
+        "options": {
+          "queryReplacement": "={{ $json.body.user_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -448,
+        544
+      ],
+      "id": "61fe0c27-d036-4608-99bd-409be93eaab5",
+      "name": "Insert Report8",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "user-patients",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        544
+      ],
+      "id": "b95f7d7b-f081-403c-b81e-e375147335d5",
+      "name": "Report Submission6",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO extra_info (\n  patient_id,\n  report_id,\n  phone,\n  email,\n  address,\n  emergency_contact,\n  blood_group,\n  allergies,\n  notes\n)\nVALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)\nON CONFLICT (patient_id)\nDO UPDATE SET\n  report_id = EXCLUDED.report_id,\n  phone = EXCLUDED.phone,\n  email = EXCLUDED.email,\n  address = EXCLUDED.address,\n  emergency_contact = EXCLUDED.emergency_contact,\n  blood_group = EXCLUDED.blood_group,\n  allergies = EXCLUDED.allergies,\n  notes = EXCLUDED.notes\nRETURNING *;\n",
+        "options": {
+          "queryReplacement": "={{ \n[\n  $json.body.patient_id,\n  $json.body.report_id,\n  $json.body.phone || null,\n  $json.body.email || null,\n  $json.body.address || null,\n  $json.body.emergency_contact || null,\n  $json.body.blood_group || null,\n  $json.body.allergies || null,\n  $json.body.notes || null\n] \n}}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        176,
+        352
+      ],
+      "id": "ce713ac9-5d1c-4eed-b11f-78e8f8fb9c93",
+      "name": "Insert Report9",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "extra-info",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -48,
+        352
+      ],
+      "id": "655cb100-3bf2-49dd-a972-c8521feb4c16",
+      "name": "Report Submission7",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM reports WHERE id = $1;",
+        "options": {
+          "queryReplacement": "={{ $json.body.report_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        192,
+        544
+      ],
+      "id": "38a9ce64-3add-4ba6-b1b3-6a3f499ad258",
+      "name": "Insert Report10",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "get-report",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        544
+      ],
+      "id": "1e64ac29-33c1-4875-8992-55619605f618",
+      "name": "Report Submission8",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM patients WHERE id = $1;\n",
+        "options": {
+          "queryReplacement": "={{ $json.body.patient_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        192,
+        720
+      ],
+      "id": "efcc624b-e104-4f40-b9ce-0ec4cec9d834",
+      "name": "Insert Report11",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "get-patient",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        720
+      ],
+      "id": "ad9e67d8-7bbe-4631-8739-d40c3d3cd9e9",
+      "name": "Report Submission9",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM test_results\nWHERE report_id = $1\nORDER BY test_date DESC;\n",
+        "options": {
+          "queryReplacement": "={{ $json.body.report_ids || $json.body.report_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -432,
+        752
+      ],
+      "id": "250dfbaa-16d8-454e-8f40-9ab442774ae0",
+      "name": "Insert Report12",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-results",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -656,
+        752
+      ],
+      "id": "ecebccaf-c1c8-452f-82bc-2c27e17b515b",
+      "name": "Report Submission10",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT *\nFROM extra_info\nWHERE patient_id = $1\nLIMIT 1;\n",
+        "options": {
+          "queryReplacement": "={{ $json.body.patient_id }}\n"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -448,
+        144
+      ],
+      "id": "296faaf8-790f-4118-9d11-c4c1ffeed14a",
+      "name": "Insert Report13",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "get-extra-info",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        144
+      ],
+      "id": "7cb167c0-8359-4c90-845e-f1ad83da25e9",
+      "name": "Report Submission11",
+      "webhookId": "3fb3a9f4-9f0f-449a-a3b9-e495a6a15aa3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://172.21.0.1:3030/signed-url",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "codebyte-health-report-presigner"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "bucket",
+              "value": "health-monitor-poc-reports"
+            },
+            {
+              "name": "key",
+              "value": "={{ $json.s3_key }}"
+            },
+            {
+              "name": "expiresIn",
+              "value": "1800"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -240,
+        -128
+      ],
+      "id": "29eb02b5-decb-405f-bd18-2c8675eeb1ce",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://172.21.0.1:3030/signed-url",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "codebyte-health-report-presigner"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "bucket",
+              "value": "health-monitor-poc-reports"
+            },
+            {
+              "name": "key",
+              "value": "={{ $json.s3_key }}"
+            },
+            {
+              "name": "expiresIn",
+              "value": "1800"
+            },
+            {
+              "name": "contentDisposition",
+              "value": "attachment"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        5472,
+        752
+      ],
+      "id": "ad387efc-5ed0-46c6-8884-098ad71b5a5e",
+      "name": "HTTP Request1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload Loinc",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Upload file",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        5056,
+        -288
+      ],
+      "id": "11b338e9-33a6-44ad-be5b-ee06757865c9",
+      "name": "Loinc data filling",
+      "webhookId": "96e08c51-affc-4223-98d8-311bab60f26e"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO \"public\".\"loinc\" (\n  \"loinc_num\", \n  \"component\", \n  \"shortname\", \n  \"long_common_name\", \n  \"display_name\", \n  \"relatednames2\", \n  \"class\", \n  \"loinc_search_text\"\n) VALUES (\n  '{{ $json.loinc_num }}', \n  '{{ $json.component }}', \n  '{{ $json.shortname }}', \n  '{{ $json.long_common_name }}', \n  '{{ $json.display_name }}', \n  '{{ $json.relatednames2 }}', \n  '{{ $json.class }}', \n  '{{ $json.loinc_search_text }}'\n);\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5776,
+        -272
+      ],
+      "id": "6932a5cb-a620-49f2-9fb0-feba840cc5dd",
+      "name": "Execute a SQL query1",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM loinc_mappings;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5360,
+        304
+      ],
+      "id": "3ef82a95-f1d3-4eb1-9deb-fe509e206bed",
+      "name": "Create extra_info table1",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "Upload_file",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        5232,
+        -288
+      ],
+      "id": "e4b03a48-10e0-4bd3-b8ed-50301a1bda30",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "batchSize": 100,
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        5440,
+        -288
+      ],
+      "id": "e4a4becc-dae8-43a7-8f4f-145f6b8e6ca5",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE EXTENSION IF NOT EXISTS pg_trgm;\nCREATE EXTENSION IF NOT EXISTS pgcrypto;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5584,
+        32
+      ],
+      "id": "2214e69c-06d3-421d-be4e-b4db182778e2",
+      "name": "Create Extension",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "create table public.extra_info ( id uuid not null default gen_random_uuid (), report_id uuid null, patient_id uuid null, phone text null, email text null, address text null, emergency_contact text null, blood_group text null, allergies text null, notes text null, created_at timestamp with time zone null default now(), constraint extra_info_pkey primary key (id), constraint extra_info_patient_unique unique (patient_id), constraint extra_info_patient_id_fkey foreign KEY (patient_id) references patients (id) on delete CASCADE, constraint extra_info_report_id_fkey foreign KEY (report_id) references reports (id) on delete CASCADE ) TABLESPACE pg_default;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        7104,
+        32
+      ],
+      "id": "8280a366-6bb9-45d0-b2ae-46807eb08eba",
+      "name": "Create extra_info table",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "create table public.uploaded_files ( id uuid not null default gen_random_uuid (), patient_id uuid null, report_id uuid null, filename text not null, drive_link text not null, created_at timestamp with time zone null default now(), drive_view_link text null, drive_download_link text null, file_url text null, constraint uploaded_files_pkey primary key (id), constraint uploaded_files_patient_id_fkey foreign KEY (patient_id) references patients (id) on delete CASCADE, constraint uploaded_files_report_id_fkey foreign KEY (report_id) references reports (id) on delete CASCADE ) TABLESPACE pg_default; create index IF not exists idx_uploaded_files_report on public.uploaded_files using btree (report_id) TABLESPACE pg_default; create index IF not exists idx_uploaded_files_file_url on public.uploaded_files using btree (file_url) TABLESPACE pg_default;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        6912,
+        32
+      ],
+      "id": "1e51b83d-f173-47b1-9d74-5ae896628256",
+      "name": "Create uploaded_files table",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "create table public.test_results ( id uuid not null default gen_random_uuid (), report_id uuid null, patient_id uuid null, test_name text not null, test_category text null, result_value text null, numeric_value text null, unit text null, ref_low text null, ref_high text null, flag text null, test_date text null, created_at timestamp with time zone null default now(), loinc_code text null, original_name text null, standard_test_name text null, similarity_score numeric(4, 3) null, group_key text null, match_type text null, match_confidence numeric null, match_color text null, canonical_test_key text null, constraint test_results_pkey primary key (id), constraint test_results_patient_id_fkey foreign KEY (patient_id) references patients (id) on delete CASCADE, constraint test_results_report_id_fkey foreign KEY (report_id) references reports (id) on delete CASCADE ) TABLESPACE pg_default; create index IF not exists idx_test_results_flag on public.test_results using btree (flag) TABLESPACE pg_default; create index IF not exists idx_test_results_patient_test on public.test_results using btree (patient_id, test_name, test_date desc) TABLESPACE pg_default; create index IF not exists idx_test_results_loinc on public.test_results using btree (loinc_code) TABLESPACE pg_default;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        6720,
+        32
+      ],
+      "id": "2125f045-4981-4a47-98d2-1d9e853a8810",
+      "name": "Create test_results Table",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "create table public.user_patients ( id uuid not null default gen_random_uuid (), user_id uuid not null, patient_id uuid not null, created_at timestamp with time zone not null default timezone ('utc'::text, now()), constraint user_patients_pkey primary key (id), constraint user_patients_user_id_patient_id_key unique (user_id, patient_id), constraint user_patients_patient_id_fkey foreign KEY (patient_id) references patients (id) on delete CASCADE, constraint user_patients_user_id_fkey1 foreign KEY (user_id) references \"user\" (id) ) TABLESPACE pg_default;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        6528,
+        32
+      ],
+      "id": "881f1f3d-ccd9-43c4-b486-323ee30bf37a",
+      "name": "Create user_patients table",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "create table public.reports ( id uuid not null default gen_random_uuid (), patient_id uuid null, submitter_name text not null, lab_name text null, lab_no text null, collection_date text null, report_date text null, original_filename text null, pdf_url text null, processing_state text null default 'success'::text, confidence numeric(3, 2) null, raw_json jsonb not null, created_at timestamp with time zone null default now(), patients_nickname text null, constraint reports_pkey primary key (id), constraint reports_patient_id_fkey foreign KEY (patient_id) references patients (id) on delete CASCADE ) TABLESPACE pg_default;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        6320,
+        32
+      ],
+      "id": "288d887b-d238-4f16-bfd8-6a8f040bd345",
+      "name": "Create reports table",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "create table public.user ( id uuid not null default gen_random_uuid (), email character varying(255) null, \"firstName\" character varying(32) null, \"lastName\" character varying(32) null, password character varying(255) null, \"personalizationAnswers\" json null, \"createdAt\" timestamp with time zone not null default CURRENT_TIMESTAMP(3), \"updatedAt\" timestamp with time zone not null default CURRENT_TIMESTAMP(3), settings json null, disabled boolean not null default false, \"mfaEnabled\" boolean not null default false, \"mfaSecret\" text null, \"mfaRecoveryCodes\" text null, \"lastActiveAt\" date null, \"roleSlug\" character varying(128) not null default 'global:member'::character varying, constraint PK_ea8f538c94b6e352418254ed6474a81f primary key (id), constraint UQ_e12875dfb3b1d92d7d7c5377e2 unique (email), constraint FK_eaea92ee7bfb9c1b6cd01505d56 foreign KEY (\"roleSlug\") references role (slug) ) TABLESPACE pg_default; create index IF not exists user_role_idx on public.\"user\" using btree (\"roleSlug\") TABLESPACE pg_default;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        6128,
+        32
+      ],
+      "id": "c60f2f86-4345-4cf0-ad47-c2f961e7d11f",
+      "name": "Create user table",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "create table public.loinc_mappings ( id uuid not null default gen_random_uuid (), incoming_name text not null, mapped_loinc_num text null, mapped_name text null, similarity numeric(4, 3) null, manual_review boolean null default false, created_at timestamp with time zone null default now(), constraint loinc_mappings_pkey primary key (id) ) TABLESPACE pg_default; create unique INDEX IF not exists idx_loinc_mappings_incoming on public.loinc_mappings using btree (lower(incoming_name)) TABLESPACE pg_default;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5936,
+        32
+      ],
+      "id": "10a61396-9c17-40c6-b128-2efe3aa8d0a7",
+      "name": "Create loinc_mappings Table",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "create table public.loinc ( loinc_num text not null, component text null, shortname text null, long_common_name text null, display_name text null, relatednames2 text null, class text null, loinc_search_text text null, constraint loinc_pkey primary key (loinc_num) ) TABLESPACE pg_default; create index IF not exists idx_loinc_search_trgm on public.loinc using gin (loinc_search_text gin_trgm_ops) TABLESPACE pg_default; create index IF not exists idx_loinc_component_trgm on public.loinc using gin (component gin_trgm_ops) TABLESPACE pg_default; create index IF not exists idx_loinc_shortname_trgm on public.loinc using gin (shortname gin_trgm_ops) TABLESPACE pg_default; create index IF not exists idx_loinc_relatednames2_trgm on public.loinc using gin (relatednames2 gin_trgm_ops) TABLESPACE pg_default; create index IF not exists idx_loinc_display_name_trgm on public.loinc using gin (display_name gin_trgm_ops) TABLESPACE pg_default;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5744,
+        32
+      ],
+      "id": "e15c9a9d-7f14-4950-b8e0-3bd33446519e",
+      "name": "Create loinc table",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "create table public.patients ( id uuid not null default gen_random_uuid (), submitter_name text not null, patient_name text null, relation text not null, age text null, gender text null, created_at timestamp with time zone null default now(), patients_nickname text null, constraint patients_pkey primary key (id), constraint patients_unique_identity unique (submitter_name, patients_nickname, relation) ) TABLESPACE pg_default;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5424,
+        32
+      ],
+      "id": "9285f674-5ce2-4b70-a975-78ae770397d1",
+      "name": "Create patients table",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "create table public.role ( slug character varying(128) not null, \"displayName\" text null, description text null, \"roleType\" text null, \"systemRole\" boolean not null default false, \"createdAt\" timestamp with time zone not null default CURRENT_TIMESTAMP(3), \"updatedAt\" timestamp with time zone not null default CURRENT_TIMESTAMP(3), constraint PK_35c9b140caaf6da09cfabb0d675 primary key (slug) ) TABLESPACE pg_default;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5232,
+        32
+      ],
+      "id": "fba4fe73-cad6-4fb2-a2af-d26923e3a417",
+      "name": "Create Role Table",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "bucketName": "health-monitor-poc-reports",
+        "fileKey": "cbc_watermark-1.pdf",
+        "binaryPropertyName": "Test"
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        5056,
+        544
+      ],
+      "id": "5e4ece93-b70e-4f51-89e3-e00f294a1b27",
+      "name": "Download a file",
+      "credentials": {
+        "aws": {
+          "id": "1Y7HvGE2eRKQMBPD",
+          "name": "codebyte"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "health-monitor-poc-reports",
+        "fileName": "={{$binary.Test.fileName}}",
+        "binaryPropertyName": "Test",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        5296,
+        -464
+      ],
+      "id": "089675b7-6a60-4e65-840e-0c6e6402c317",
+      "name": "Upload a file1",
+      "credentials": {
+        "aws": {
+          "id": "1Y7HvGE2eRKQMBPD",
+          "name": "codebyte"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Test",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        5072,
+        -464
+      ],
+      "id": "874e1e03-334d-4a8e-8136-e4d88b66d8e2",
+      "name": "On form submission",
+      "webhookId": "103fb099-7e7d-477b-a29f-fa88695ad402"
+    },
+    {
+      "parameters": {},
+      "id": "c4916c02-85b3-4ede-a146-df4d72d9a88e",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        5056,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Enter_report",
+        "name": "={{$binary.Enter_report.fileName}}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1PlrgM9jJBm9YVal4h6M7ue8JMj38D6KW",
+          "mode": "list"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        5056,
+        288
+      ],
+      "id": "4367c9a8-ba49-42fb-b323-aae4e248b563",
+      "name": "Upload to Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "TGYrQzN7zaT9pKKY",
+          "name": "Google Drive account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO user_patients (user_id, patient_id)\nVALUES ('{{ $('backend-db-write').item.json.body.user_id }}', '{{ $json.id }}')\nON CONFLICT DO NOTHING;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -240,
+        1696
+      ],
+      "id": "d8c89972-c624-4108-b336-ebf9ce8ec9b1",
+      "name": "Execute a SQL query2",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function normalizeName(name) {\n  if (!name) return null;\n  return name\n    .toLowerCase()\n    .replace(/\\(.*?\\)/g, '')        // remove (Hb)\n    .replace(/[^a-z0-9]/g, '')      // remove symbols\n    .trim();\n}\n\nfunction inferUnitType(unit) {\n  if (!unit) return 'qualitative';\n\n  const u = unit.toLowerCase();\n\n  if (u.includes('%')) return 'percent';\n  if (\n    u.includes('cumm') ||\n    u.includes('/cmm') ||\n    u.includes('cu.mm') ||\n    u.includes('10^') ||\n    u.includes('million')\n  ) return 'absolute';\n\n  return 'numeric';\n}\n\nconst input = $input.first().json;\n\nconst tests = input.tests.map(t => ({\n  ...t,\n  normalized_test_name: normalizeName(t.test_name),\n  unit_type: inferUnitType(t.unit)\n}));\n\nreturn [{\n  json: {\n    ...input,\n    tests\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        1696
+      ],
+      "id": "a6bca19b-b05c-42e6-8808-8994da161b23",
+      "name": "Code in JavaScript2"
+    }
+  ],
+  "connections": {
+    "Structure Data": {
+      "main": [
+        [
+          {
+            "node": "Send to Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Backend": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission3": {
+      "main": [
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Extract Report": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Structure Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "backend-db-write": {
+      "main": [
+        [
+          {
+            "node": "Insert Patient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Patient": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Report": {
+      "main": [
+        [
+          {
+            "node": "Find Upload Record1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cache Query": {
+      "main": [
+        [
+          {
+            "node": "Batch Cache Check1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare LOINC Query": {
+      "main": [
+        [
+          {
+            "node": "Batch LOINC Lookup1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cache Insert Data": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cache Insert Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cache Insert Query": {
+      "main": [
+        [
+          {
+            "node": "Batch Cache Insert1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Test Insert Query": {
+      "main": [
+        [
+          {
+            "node": "Batch Test Insert1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Upload Record1": {
+      "main": [
+        [
+          {
+            "node": "Link Upload to Report1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Upload to Report1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Batch Processing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Batch Processing1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Cache Check1": {
+      "main": [
+        [
+          {
+            "node": "Identify Uncached1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Uncached1": {
+      "main": [
+        [
+          {
+            "node": "Has Uncached?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Uncached?1": {
+      "main": [
+        [
+          {
+            "node": "Prepare LOINC Query",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge LOINC Data1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Batch LOINC Lookup1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cache Insert Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Cache Insert1": {
+      "main": [
+        [
+          {
+            "node": "Merge LOINC Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge LOINC Data1": {
+      "main": [
+        [
+          {
+            "node": "Compute Secondary Fuzzy Match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process All Tests1": {
+      "main": [
+        [
+          {
+            "node": "Assign Canonical Test Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Test Insert1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Backend1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Auth-Handler": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "Gemini Extract Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Report6": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission2": {
+      "main": [
+        [
+          {
+            "node": "Insert Report6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Report4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission1": {
+      "main": [
+        [
+          {
+            "node": "Insert Report4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission": {
+      "main": [
+        [
+          {
+            "node": "Delete report of a user",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Secondary Fuzzy Match": {
+      "main": [
+        [
+          {
+            "node": "Process All Tests1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign Canonical Test Key": {
+      "main": [
+        [
+          {
+            "node": "Prepare Test Insert Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete report of a user": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission4": {
+      "main": [
+        [
+          {
+            "node": "Delete user data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete user data": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file": {
+      "main": [
+        [
+          {
+            "node": "Insert Upload Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Report7": {
+      "main": [
+        []
+      ]
+    },
+    "Report Submission5": {
+      "main": [
+        [
+          {
+            "node": "Insert Report7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission6": {
+      "main": [
+        [
+          {
+            "node": "Insert Report8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission7": {
+      "main": [
+        [
+          {
+            "node": "Insert Report9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission8": {
+      "main": [
+        [
+          {
+            "node": "Insert Report10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission9": {
+      "main": [
+        [
+          {
+            "node": "Insert Report11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission10": {
+      "main": [
+        [
+          {
+            "node": "Insert Report12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Submission11": {
+      "main": [
+        [
+          {
+            "node": "Insert Report13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loinc data filling": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Execute a SQL query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Extension": {
+      "main": [
+        [
+          {
+            "node": "Create loinc table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create uploaded_files table": {
+      "main": [
+        [
+          {
+            "node": "Create extra_info table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create test_results Table": {
+      "main": [
+        [
+          {
+            "node": "Create uploaded_files table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create user_patients table": {
+      "main": [
+        [
+          {
+            "node": "Create test_results Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create reports table": {
+      "main": [
+        [
+          {
+            "node": "Create user_patients table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create user table": {
+      "main": [
+        [
+          {
+            "node": "Create reports table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create loinc_mappings Table": {
+      "main": [
+        [
+          {
+            "node": "Create user table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create loinc table": {
+      "main": [
+        [
+          {
+            "node": "Create loinc_mappings Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create patients table": {
+      "main": [
+        [
+          {
+            "node": "Create Extension",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Role Table": {
+      "main": [
+        [
+          {
+            "node": "Create patients table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Upload a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create Role Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query2": {
+      "main": [
+        [
+          {
+            "node": "Insert Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cache Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Report Submission3": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+          "content-length": "78736",
+          "accept": "*/*",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "content-type": "multipart/form-data; boundary=----WebKitFormBoundaryGbHhOvNp48srtUF1",
+          "origin": "http://localhost:9595",
+          "priority": "u=1, i",
+          "referer": "http://localhost:9595/",
+          "sec-ch-ua": "\"Not(A:Brand\";v=\"8\", \"Chromium\";v=\"144\", \"Google Chrome\";v=\"144\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "sec-fetch-dest": "empty",
+          "sec-fetch-mode": "cors",
+          "sec-fetch-site": "cross-site",
+          "via": "2.0 Caddy",
+          "x-forwarded-for": "122.172.81.61",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "Name": "Venkatesh",
+          "Relation": "Brother",
+          "patients_nickname": "Yash",
+          "user_id": "cb663d39-91d2-404c-8114-5ca63526aab3"
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook/report",
+        "executionMode": "production"
+      }
+    ],
+    "backend-db-write": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "axios/1.12.0",
+          "content-length": "9490",
+          "accept": "application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7",
+          "accept-encoding": "gzip, compress, deflate, br",
+          "content-type": "application/json",
+          "via": "1.1 Caddy",
+          "x-forwarded-for": "65.2.47.192",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "patient_submitter_name": "Tarun",
+          "patient_patient_name": "Aarav Mehra",
+          "patient_relation": "Self",
+          "patient_age": "34 years",
+          "patient_gender": "Male",
+          "report_lab_name": "Care Diagnostics",
+          "report_lab_no": "P2500001",
+          "report_collection_date": null,
+          "report_report_date": "2025-10-08",
+          "report_original_filename": "Complete Blood Count (CBC).pdf",
+          "report_processing_state": "success",
+          "report_confidence": 0.99,
+          "report_raw_json": "{\"processing_state\":\"success\",\"confidence\":0.99,\"errors\":[],\"patient\":{\"patient_id\":\"P2500001\",\"name\":\"Aarav Mehra\",\"age\":\"34 years\",\"dob\":\"1990-06-15\",\"gender\":\"Male\",\"address\":\"Flat 402, Riverview Apartments, Sector 62, Noida, Uttar Pradesh, 201301\",\"contact\":null},\"lab\":{\"lab_name\":\"Care Diagnostics\",\"lab_no\":\"NPD/2025/0006\",\"lab_address\":\"Near Bajla Mahila College, St. Francis School Road, Castair's Town, Deoghar, Jharkhand - 814112\",\"lab_phone\":\"919973497200\",\"collection_date\":null,\"received_date\":null,\"report_date\":\"2025-10-08\"},\"tests\":[{\"test_name\":\"Hemoglobin\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"14.8\",\"unit\":\"g/dL\",\"normalized_value\":14.8,\"reference_range\":{\"low\":13.5,\"high\":17.5,\"unit\":\"g/dL\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"RBC\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"5.1\",\"unit\":\"10^6/µL\",\"normalized_value\":5.1,\"reference_range\":{\"low\":4.5,\"high\":5.9,\"unit\":\"10^6/µL\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"WBC\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"7.2\",\"unit\":\"10^3/µL\",\"normalized_value\":7.2,\"reference_range\":{\"low\":4,\"high\":11,\"unit\":\"10^3/µL\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"Platelet Count\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"275\",\"unit\":\"10^3/µL\",\"normalized_value\":275,\"reference_range\":{\"low\":150,\"high\":450,\"unit\":\"10^3/µL\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"MCV\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"89\",\"unit\":\"fL\",\"normalized_value\":89,\"reference_range\":{\"low\":80,\"high\":100,\"unit\":\"fL\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"MCH\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"30.2\",\"unit\":\"pg\",\"normalized_value\":30.2,\"reference_range\":{\"low\":27,\"high\":33,\"unit\":\"pg\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"MCHC\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"34.1\",\"unit\":\"g/dL\",\"normalized_value\":34.1,\"reference_range\":{\"low\":32,\"high\":36,\"unit\":\"g/dL\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"RDW-CV\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"13.1\",\"unit\":\"%\",\"normalized_value\":13.1,\"reference_range\":{\"low\":11.5,\"high\":14.5,\"unit\":\"%\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"Neutrophils\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"62\",\"unit\":\"%\",\"normalized_value\":62,\"reference_range\":{\"low\":40,\"high\":70,\"unit\":\"%\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"Lymphocytes\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"29\",\"unit\":\"%\",\"normalized_value\":29,\"reference_range\":{\"low\":20,\"high\":40,\"unit\":\"%\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"Monocytes\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"6\",\"unit\":\"%\",\"normalized_value\":6,\"reference_range\":{\"low\":2,\"high\":8,\"unit\":\"%\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"Eosinophils\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"2\",\"unit\":\"%\",\"normalized_value\":2,\"reference_range\":{\"low\":1,\"high\":4,\"unit\":\"%\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"Basophils\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"1\",\"unit\":\"%\",\"normalized_value\":1,\"reference_range\":{\"low\":0,\"high\":1,\"unit\":\"%\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99},{\"test_name\":\"ESR\",\"test_code\":null,\"specimen\":\"Blood\",\"result_value\":\"10\",\"unit\":\"mm/hr\",\"normalized_value\":10,\"reference_range\":{\"low\":0,\"high\":15,\"unit\":\"mm/hr\"},\"qualitative_result\":null,\"interpretation\":null,\"method\":null,\"comments\":null,\"page\":1,\"confidence\":0.99}],\"version\":\"1.0\",\"extraction_timestamp\":\"2024-10-28T12: 0: 0Z\"}",
+          "tests": [
+            {
+              "test_name": "Hemoglobin",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "14.8",
+              "unit": "g/dL",
+              "normalized_value": 14.8,
+              "reference_range": {
+                "low": 13.5,
+                "high": 17.5,
+                "unit": "g/dL"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "RBC",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "5.1",
+              "unit": "10^6/µL",
+              "normalized_value": 5.1,
+              "reference_range": {
+                "low": 4.5,
+                "high": 5.9,
+                "unit": "10^6/µL"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "WBC",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "7.2",
+              "unit": "10^3/µL",
+              "normalized_value": 7.2,
+              "reference_range": {
+                "low": 4,
+                "high": 11,
+                "unit": "10^3/µL"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "Platelet Count",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "275",
+              "unit": "10^3/µL",
+              "normalized_value": 275,
+              "reference_range": {
+                "low": 150,
+                "high": 450,
+                "unit": "10^3/µL"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "MCV",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "89",
+              "unit": "fL",
+              "normalized_value": 89,
+              "reference_range": {
+                "low": 80,
+                "high": 100,
+                "unit": "fL"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "MCH",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "30.2",
+              "unit": "pg",
+              "normalized_value": 30.2,
+              "reference_range": {
+                "low": 27,
+                "high": 33,
+                "unit": "pg"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "MCHC",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "34.1",
+              "unit": "g/dL",
+              "normalized_value": 34.1,
+              "reference_range": {
+                "low": 32,
+                "high": 36,
+                "unit": "g/dL"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "RDW-CV",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "13.1",
+              "unit": "%",
+              "normalized_value": 13.1,
+              "reference_range": {
+                "low": 11.5,
+                "high": 14.5,
+                "unit": "%"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "Neutrophils",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "62",
+              "unit": "%",
+              "normalized_value": 62,
+              "reference_range": {
+                "low": 40,
+                "high": 70,
+                "unit": "%"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "Lymphocytes",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "29",
+              "unit": "%",
+              "normalized_value": 29,
+              "reference_range": {
+                "low": 20,
+                "high": 40,
+                "unit": "%"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "Monocytes",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "6",
+              "unit": "%",
+              "normalized_value": 6,
+              "reference_range": {
+                "low": 2,
+                "high": 8,
+                "unit": "%"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "Eosinophils",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "2",
+              "unit": "%",
+              "normalized_value": 2,
+              "reference_range": {
+                "low": 1,
+                "high": 4,
+                "unit": "%"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "Basophils",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "1",
+              "unit": "%",
+              "normalized_value": 1,
+              "reference_range": {
+                "low": 0,
+                "high": 1,
+                "unit": "%"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            },
+            {
+              "test_name": "ESR",
+              "test_code": null,
+              "specimen": "Blood",
+              "result_value": "10",
+              "unit": "mm/hr",
+              "normalized_value": 10,
+              "reference_range": {
+                "low": 0,
+                "high": 15,
+                "unit": "mm/hr"
+              },
+              "qualitative_result": null,
+              "interpretation": null,
+              "method": null,
+              "comments": null,
+              "page": 1,
+              "confidence": 0.99
+            }
+          ],
+          "report_submitter_name": "Tarun",
+          "patients_nickname": "Tarun",
+          "user_id": "5861ca23-930f-4483-988c-59a162d05142"
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook/backend-db-write",
+        "executionMode": "production"
+      }
+    ],
+    "Report Submission2": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "curl/8.16.0",
+          "content-length": "107",
+          "accept": "*/*",
+          "content-type": "application/json",
+          "via": "1.1 Caddy",
+          "x-forwarded-for": "122.172.87.223",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https",
+          "accept-encoding": "gzip"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "patient_id": "b5926cc6-5fb1-462b-a244-4412a6dbb0de",
+          "report_id": "854b6b2d-a331-46f9-babc-10195f64ccd8"
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook-test/upload-report-download",
+        "executionMode": "test"
+      }
+    ],
+    "Report Submission1": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+          "content-length": "104",
+          "accept": "*/*",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "content-type": "application/json",
+          "origin": "http://localhost:9595",
+          "priority": "u=1, i",
+          "referer": "http://localhost:9595/",
+          "sec-ch-ua": "\"Not(A:Brand\";v=\"8\", \"Chromium\";v=\"144\", \"Google Chrome\";v=\"144\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "sec-fetch-dest": "empty",
+          "sec-fetch-mode": "cors",
+          "sec-fetch-site": "cross-site",
+          "via": "2.0 Caddy",
+          "x-forwarded-for": "122.172.81.61",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "report_id": "24ae08be-a799-49a0-b3cd-09a80ab7358f",
+          "patient_id": "5b30b108-7b71-4685-bf3a-2b044eb570c7"
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook/upload-report-view",
+        "executionMode": "production"
+      }
+    ],
+    "Report Submission5": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+          "content-length": "50",
+          "accept": "*/*",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "content-type": "application/json",
+          "origin": "http://localhost:9595",
+          "priority": "u=1, i",
+          "referer": "http://localhost:9595/",
+          "sec-ch-ua": "\"Not(A:Brand\";v=\"8\", \"Chromium\";v=\"144\", \"Google Chrome\";v=\"144\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "sec-fetch-dest": "empty",
+          "sec-fetch-mode": "cors",
+          "sec-fetch-site": "cross-site",
+          "via": "2.0 Caddy",
+          "x-forwarded-for": "122.172.81.61",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "user_id": "cb663d39-91d2-404c-8114-5ca63526aab3"
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook/dashboard-data",
+        "executionMode": "production"
+      }
+    ],
+    "Report Submission6": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "content-length": "50",
+          "accept": "*/*",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "content-type": "application/json",
+          "origin": "http://localhost:9595",
+          "priority": "u=1, i",
+          "referer": "http://localhost:9595/",
+          "sec-ch-ua": "\"Google Chrome\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "sec-fetch-dest": "empty",
+          "sec-fetch-mode": "cors",
+          "sec-fetch-site": "cross-site",
+          "via": "2.0 Caddy",
+          "x-forwarded-for": "122.172.87.223",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "user_id": "0e3e7b9d-b49a-42e7-954b-8550e8ba2a99"
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook/user-patients",
+        "executionMode": "production"
+      }
+    ],
+    "Report Submission7": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+          "content-length": "258",
+          "accept": "*/*",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "content-type": "application/json",
+          "origin": "http://localhost:9595",
+          "priority": "u=1, i",
+          "referer": "http://localhost:9595/",
+          "sec-ch-ua": "\"Not(A:Brand\";v=\"8\", \"Chromium\";v=\"144\", \"Google Chrome\";v=\"144\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "sec-fetch-dest": "empty",
+          "sec-fetch-mode": "cors",
+          "sec-fetch-site": "cross-site",
+          "via": "2.0 Caddy",
+          "x-forwarded-for": "122.172.81.61",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "patient_id": "5b30b108-7b71-4685-bf3a-2b044eb570c7",
+          "report_id": "dd371cac-24e6-4dc5-8378-458476b6a22a",
+          "phone": "5641658956",
+          "email": "ewfae@gmail.com",
+          "address": "Melbourne, Australia",
+          "emergency_contact": "",
+          "blood_group": "B+",
+          "allergies": "apples",
+          "notes": ""
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook/extra-info",
+        "executionMode": "production"
+      }
+    ],
+    "Report Submission8": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "content-length": "52",
+          "accept": "*/*",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "content-type": "application/json",
+          "origin": "http://localhost:9595",
+          "priority": "u=1, i",
+          "referer": "http://localhost:9595/",
+          "sec-ch-ua": "\"Google Chrome\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "sec-fetch-dest": "empty",
+          "sec-fetch-mode": "cors",
+          "sec-fetch-site": "cross-site",
+          "via": "2.0 Caddy",
+          "x-forwarded-for": "122.172.87.223",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "report_id": "854b6b2d-a331-46f9-babc-10195f64ccd8"
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook/get-report",
+        "executionMode": "production"
+      }
+    ],
+    "Report Submission9": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "content-length": "53",
+          "accept": "*/*",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "content-type": "application/json",
+          "origin": "http://localhost:9595",
+          "priority": "u=1, i",
+          "referer": "http://localhost:9595/",
+          "sec-ch-ua": "\"Google Chrome\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "sec-fetch-dest": "empty",
+          "sec-fetch-mode": "cors",
+          "sec-fetch-site": "cross-site",
+          "via": "2.0 Caddy",
+          "x-forwarded-for": "122.172.87.223",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "patient_id": "b5926cc6-5fb1-462b-a244-4412a6dbb0de"
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook/get-patient",
+        "executionMode": "production"
+      }
+    ],
+    "Report Submission10": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+          "content-length": "52",
+          "accept": "*/*",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "content-type": "application/json",
+          "origin": "http://localhost:9595",
+          "priority": "u=1, i",
+          "referer": "http://localhost:9595/",
+          "sec-ch-ua": "\"Not(A:Brand\";v=\"8\", \"Chromium\";v=\"144\", \"Google Chrome\";v=\"144\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "sec-fetch-dest": "empty",
+          "sec-fetch-mode": "cors",
+          "sec-fetch-site": "cross-site",
+          "via": "2.0 Caddy",
+          "x-forwarded-for": "122.172.81.61",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "report_id": "cc9e2e26-5d1c-4df9-98a1-abb2c4622a38"
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook/test-results",
+        "executionMode": "production"
+      }
+    ],
+    "Report Submission11": [
+      {
+        "headers": {
+          "host": "n8n.codebyte.solutions",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "content-length": "53",
+          "accept": "*/*",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "content-type": "application/json",
+          "origin": "http://localhost:9595",
+          "priority": "u=1, i",
+          "referer": "http://localhost:9595/",
+          "sec-ch-ua": "\"Google Chrome\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "sec-fetch-dest": "empty",
+          "sec-fetch-mode": "cors",
+          "sec-fetch-site": "cross-site",
+          "via": "2.0 Caddy",
+          "x-forwarded-for": "122.172.87.223",
+          "x-forwarded-host": "n8n.codebyte.solutions",
+          "x-forwarded-proto": "https"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "patient_id": "ceb67c71-aff3-48d2-bd56-1c66047ad95e"
+        },
+        "webhookUrl": "https://n8n.codebyte.solutions/webhook/extra-info",
+        "executionMode": "production"
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0130a94e35064e856a33ba43d127249ccf7641d86bb7302dae4b4265c0bdd64b"
+  }
+}
