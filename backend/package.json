@@ -1,0 +1,55 @@
+{
+  "name": "health-monitor-backend",
+  "version": "1.0.0",
+  "description": "Node.js backend for Health Monitor application",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "lint": "eslint src/**/*.ts",
+    "db:migrate": "psql $DATABASE_URL -f src/db/migration.sql",
+    "db:migrate:check": "psql $DATABASE_URL -c \"SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'\"",
+    "pm2:start": "pm2 start ecosystem.config.cjs",
+    "pm2:start:prod": "pm2 start ecosystem.config.cjs --env production",
+    "pm2:stop": "pm2 stop health-monitor-api",
+    "pm2:restart": "pm2 restart health-monitor-api",
+    "pm2:delete": "pm2 delete health-monitor-api",
+    "pm2:logs": "pm2 logs health-monitor-api",
+    "pm2:status": "pm2 status",
+    "deploy": "npm run build && npm run pm2:start:prod"
+  },
+  "keywords": [
+    "health",
+    "medical",
+    "api"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.981.0",
+    "@aws-sdk/s3-request-presigner": "^3.981.0",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.0.2",
+    "pg": "^8.18.0",
+    "uuid": "^13.0.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^25.2.0",
+    "@types/pg": "^8.16.0",
+    "@types/uuid": "^10.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
