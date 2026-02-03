@@ -1,0 +1,802 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "extract-report",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1408,
+        272
+      ],
+      "id": "5b34b6f4-1802-45cc-b5d0-036b08bcbd5b",
+      "name": "Extract Report Webhook",
+      "webhookId": "extract-report-intake"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clean Gemini's markdown-wrapped JSON response\nconst geminiOutput = $input.first().json.value?.[0] || $input.first().json;\n\n// Get the text content\nlet textContent = geminiOutput.content?.parts?.[0]?.text || geminiOutput.text || '';\n\n// Remove markdown code blocks\ntextContent = textContent.trim();\n\n// Remove ```json at the start\nif (textContent.startsWith('```json')) {\n  textContent = textContent.substring(7);\n}\n\n// Remove ``` at the start (if no 'json' keyword)\nif (textContent.startsWith('```')) {\n  textContent = textContent.substring(3);\n}\n\n// Remove ``` at the end\nif (textContent.endsWith('```')) {\n  textContent = textContent.substring(0, textContent.length - 3);\n}\n\n// Trim whitespace\ntextContent = textContent.trim();\n\n// FIX: Remove leading zeros from numbers (invalid JSON)\n// This fixes cases like: \"result_value\": 07 -> \"result_value\": 7\ntextContent = textContent.replace(/:\\s*0(\\d+)/g, ': $1');\n\n// Parse the JSON\nlet parsedData;\ntry {\n  parsedData = JSON.parse(textContent);\n} catch (e) {\n  // Try to extract JSON from text if direct parse fails\n  const jsonMatch = textContent.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    try {\n      parsedData = JSON.parse(jsonMatch[0]);\n    } catch (e2) {\n      throw new Error('Failed to parse JSON from Gemini response: ' + e2.message);\n    }\n  } else {\n    throw new Error('Failed to parse JSON from Gemini response: ' + e.message);\n  }\n}\n\n// Add required fields if missing\nif (!parsedData.version) {\n  parsedData.version = '1.0';\n}\n\nif (!parsedData.extraction_timestamp) {\n  parsedData.extraction_timestamp = new Date().toISOString();\n}\n\nif (!parsedData.errors) {\n  parsedData.errors = [];\n}\n\n// Preserve metadata from webhook\nconst webhookData = $('Extract Report Webhook').first().json;\nparsedData._metadata = {\n  patient_profile_id: webhookData.body?.patient_profile_id,\n  report_id: webhookData.body?.report_id,\n  account_id: webhookData.body?.account_id,\n  callback_url: webhookData.body?.callback_url\n};\n\n// Return the PARSED object directly\nreturn [{\n  json: parsedData\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        176
+      ],
+      "id": "0786fde3-7f89-45c8-9afb-5edce588f0a2",
+      "name": "Clean Gemini JSON"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare unique test names for LOINC lookup\nconst extractedData = $input.first().json;\nconst tests = extractedData.tests || [];\n\nconst uniqueTestNames = [...new Set(tests.map(t => t.test_name).filter(Boolean))];\n\nreturn [{\n  json: {\n    ...extractedData,\n    unique_test_names: uniqueTestNames\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        176
+      ],
+      "id": "9689d93c-9af1-4843-87a6-cd1fc1e41f20",
+      "name": "Prepare LOINC Lookup"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.first().json;\nconst testNames = inputData.unique_test_names || [];\n\nif (testNames.length === 0) {\n  return [{\n    json: {\n      ...inputData,\n      query: 'SELECT NULL::text as test_name_key, NULL::text as mapped_loinc_num, NULL::text as mapped_name, NULL::numeric as similarity WHERE false;'\n    }\n  }];\n}\n\nconst testArray = testNames.map(t => `'${String(t).replace(/'/g, \"''\")}'`).join(', ');\n\nconst query = `WITH test_names AS (\n  SELECT unnest(ARRAY[${testArray}]::text[]) AS test_name\n),\ncached AS (\n  SELECT \n    LOWER(tn.test_name) as test_name_key,\n    lm.mapped_loinc_num,\n    lm.mapped_name,\n    lm.similarity\n  FROM test_names tn\n  LEFT JOIN loinc_mappings lm ON LOWER(lm.incoming_name) = LOWER(tn.test_name)\n)\nSELECT * FROM cached;`;\n\nreturn [{\n  json: {\n    ...inputData,\n    query: query\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        176
+      ],
+      "id": "a54afe41-c5d4-42ea-b337-6c54ee7ca8c5",
+      "name": "Prepare Cache Query"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $json.query }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        176,
+        176
+      ],
+      "id": "c964c13a-4ea1-4603-a6b2-c48e408e5223",
+      "name": "Check LOINC Cache",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const prevData = $('Prepare Cache Query').first().json;\nconst cachedResults = $input.all().map(item => item.json);\n\nconst cacheMap = {};\ncachedResults.forEach(row => {\n  if (row.mapped_loinc_num) {\n    cacheMap[row.test_name_key] = {\n      loinc_num: row.mapped_loinc_num,\n      mapped_name: row.mapped_name,\n      similarity: row.similarity\n    };\n  }\n});\n\nconst uncached = prevData.unique_test_names.filter(name => {\n  return !cacheMap[name.toLowerCase()];\n});\n\nreturn [{\n  json: {\n    ...prevData,\n    cache_map: cacheMap,\n    uncached_tests: uncached,\n    has_uncached: uncached.length > 0\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        176
+      ],
+      "id": "90daa632-906b-4067-a5af-f77df3ae6ccc",
+      "name": "Identify Uncached Tests"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "check-uncached",
+              "leftValue": "={{ $json.has_uncached }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        176
+      ],
+      "id": "5aa1a6f3-d645-457e-9f2e-b0c93aecf51c",
+      "name": "Has Uncached?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const uncachedTests = $input.first().json.uncached_tests || [];\n\nif (uncachedTests.length === 0) {\n  return [{\n    json: {\n      batch_queries: [],\n      has_tests: false\n    }\n  }];\n}\n\n// Split into batches of 10 tests\nconst BATCH_SIZE = 10;\nconst batches = [];\n\nfor (let i = 0; i < uncachedTests.length; i += BATCH_SIZE) {\n  const batch = uncachedTests.slice(i, i + BATCH_SIZE);\n  const testArray = batch.map(t => `'${String(t).replace(/'/g, \"''\")}'`).join(', ');\n  \n  const query = `WITH test_names AS (\n  SELECT unnest(ARRAY[${testArray}]::text[]) AS test_name\n),\nranked_matches AS (\n  SELECT DISTINCT ON (tn.test_name)\n    tn.test_name as original_name,\n    l.loinc_num,\n    l.shortname,\n    l.display_name,\n    GREATEST(\n      similarity(l.component, tn.test_name),\n      similarity(l.shortname, tn.test_name),\n      similarity(l.relatednames2, tn.test_name),\n      similarity(l.display_name, tn.test_name)\n    ) AS sim\n  FROM test_names tn\n  CROSS JOIN loinc l\n  ORDER BY tn.test_name, sim DESC\n)\nSELECT * FROM ranked_matches;`;\n  \n  batches.push({ query: query });\n}\n\n// Return array of batch queries\nreturn batches.map(b => ({ json: b }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        64
+      ],
+      "id": "3af1c3c8-baec-462b-b1ce-5f888f1da189",
+      "name": "Prepare LOINC Query"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $json.query }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1072,
+        64
+      ],
+      "id": "fc3be7e4-c5b8-4d9a-95dc-ccd3c42f4707",
+      "name": "LOINC Lookup",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const loincResults = $input.all().map(item => item.json);\nconst insertData = [];\n\nloincResults.forEach(row => {\n  const manualReview = row.sim < 0.4;\n  insertData.push({\n    incoming_name: row.original_name,\n    mapped_loinc_num: row.loinc_num,\n    mapped_name: row.shortname || row.display_name,\n    similarity: row.sim,\n    manual_review: manualReview\n  });\n});\n\nreturn [{\n  json: {\n    insert_data: insertData,\n    loinc_results: loincResults\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1296,
+        64
+      ],
+      "id": "8a1b49e6-dd5b-414e-b5b7-75f89451fd13",
+      "name": "Prepare Cache Insert"
+    },
+    {
+      "parameters": {
+        "jsCode": "const insertData = $input.first().json.insert_data || [];\n\nif (insertData.length === 0) {\n  return [{\n    json: {\n      query: 'SELECT 1 WHERE false;',\n      insert_data: []\n    }\n  }];\n}\n\nconst values = insertData.map(row => {\n  const incoming = String(row.incoming_name).replace(/'/g, \"''\");\n  const loinc = row.mapped_loinc_num ? `'${String(row.mapped_loinc_num).replace(/'/g, \"''\")}'` : 'NULL';\n  const name = row.mapped_name ? `'${String(row.mapped_name).replace(/'/g, \"''\")}'` : 'NULL';\n  const sim = row.similarity != null ? row.similarity : 'NULL';\n  const review = row.manual_review ? 'true' : 'false';\n  \n  return `('${incoming}', ${loinc}, ${name}, ${sim}, ${review})`;\n}).join(',\\n  ');\n\nconst query = `INSERT INTO loinc_mappings (incoming_name, mapped_loinc_num, mapped_name, similarity, manual_review)\nVALUES\n  ${values}\nON CONFLICT (LOWER(incoming_name)) DO UPDATE SET\n  mapped_loinc_num = EXCLUDED.mapped_loinc_num,\n  mapped_name = EXCLUDED.mapped_name,\n  similarity = EXCLUDED.similarity,\n  manual_review = EXCLUDED.manual_review\nRETURNING *;`;\n\nreturn [{\n  json: {\n    ...$input.first().json,\n    query: query\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        64
+      ],
+      "id": "89866e8a-e229-47ea-8e4c-53fcbae5220e",
+      "name": "Prepare Cache Insert Query"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $json.query }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1744,
+        64
+      ],
+      "id": "ee120feb-9faf-4a43-8484-cbfc06e431db",
+      "name": "Insert LOINC Cache",
+      "credentials": {
+        "postgres": {
+          "id": "gwimIBv6r7hda2lb",
+          "name": "ec2-postgres"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1968,
+        176
+      ],
+      "id": "16d8d3b1-e2c2-4909-beb7-dc3aa78a8742",
+      "name": "Merge LOINC Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all data from previous nodes\nconst identifyData = $('Identify Uncached Tests').first().json;\nconst tests = identifyData.tests || [];\nconst cacheMap = identifyData.cache_map || {};\nconst metadata = identifyData._metadata;\n\n// Also get fresh LOINC lookups if available\nconst freshLookups = {};\ntry {\n  const loincResults = $('Prepare Cache Insert').first()?.json?.loinc_results || [];\n  loincResults.forEach(row => {\n    if (row.original_name && row.loinc_num) {\n      freshLookups[row.original_name.toLowerCase()] = {\n        loinc_num: row.loinc_num,\n        mapped_name: row.shortname || row.display_name,\n        similarity: row.sim\n      };\n    }\n  });\n} catch (e) {\n  // No fresh lookups available\n}\n\n// Merge cache with fresh lookups\nconst allMappings = { ...cacheMap, ...freshLookups };\n\n// Process tests with LOINC mappings\nconst processedTests = tests.map(test => {\n  const testNameLower = (test.test_name || '').toLowerCase();\n  const mapping = allMappings[testNameLower];\n  \n  // Extract numeric value\n  let numericValue = null;\n  if (test.normalized_value != null) {\n    numericValue = Number(test.normalized_value);\n  } else if (typeof test.result_value === 'number') {\n    numericValue = test.result_value;\n  } else if (typeof test.result_value === 'string') {\n    const parsed = parseFloat(test.result_value);\n    if (!isNaN(parsed)) numericValue = parsed;\n  }\n  \n  // Extract reference range\n  let refLow = null;\n  let refHigh = null;\n  if (test.reference_range) {\n    refLow = test.reference_range.low != null ? Number(test.reference_range.low) : null;\n    refHigh = test.reference_range.high != null ? Number(test.reference_range.high) : null;\n  }\n  \n  return {\n    test_name: test.test_name,\n    result_value: test.result_value,\n    numeric_value: numericValue,\n    unit: test.unit,\n    ref_low: refLow,\n    ref_high: refHigh,\n    loinc_code: mapping?.loinc_num || null,\n    loinc_display_name: mapping?.mapped_name || null,\n    similarity_score: mapping?.similarity || null\n  };\n});\n\n// Build callback payload\nconst callbackPayload = {\n  report_id: metadata.report_id,\n  patient_profile_id: metadata.patient_profile_id,\n  status: 'success',\n  extracted_patient_name: identifyData.patient?.name || null,\n  lab: {\n    lab_name: identifyData.lab?.lab_name,\n    lab_no: identifyData.lab?.lab_no,\n    collection_date: identifyData.lab?.collection_date,\n    report_date: identifyData.lab?.report_date\n  },\n  tests: processedTests,\n  confidence: identifyData.confidence,\n  raw_json: identifyData\n};\n\nreturn [{\n  json: {\n    callback_url: metadata.callback_url,\n    payload: callbackPayload\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2192,
+        176
+      ],
+      "id": "2651431f-7b24-45f7-b85a-1a299498e721",
+      "name": "Build Callback Payload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://ai.codebyte.solutions/health-report-extractor/api/internal/extraction-complete",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "=codebyte_internal_403_03_02_2026"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2416,
+        176
+      ],
+      "id": "a59123f1-9aa2-4f01-b1f1-aadf740f631b",
+      "name": "POST to Callback URL"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'processing', message: 'Extraction completed, callback sent' }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        176
+      ],
+      "id": "a3e4027c-2cea-4890-9b8e-b100f8ded58a",
+      "name": "Respond Success"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Error handler - send error callback\nconst webhookData = $('Extract Report Webhook').first().json;\nconst metadata = {\n  patient_profile_id: webhookData.body?.patient_profile_id,\n  report_id: webhookData.body?.report_id,\n  callback_url: webhookData.body?.callback_url\n};\n\nconst errorPayload = {\n  report_id: metadata.report_id,\n  patient_profile_id: metadata.patient_profile_id,\n  status: 'error',\n  error: 'Extraction failed: ' + ($input.first().json.message || 'Unknown error')\n};\n\nreturn [{\n  json: {\n    callback_url: metadata.callback_url,\n    payload: errorPayload\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        464
+      ],
+      "id": "76b3fd30-be45-492c-9135-5adc0b417ec3",
+      "name": "Build Error Callback"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://ai.codebyte.solutions/health-report-extractor/api/internal/extraction-complete",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "=codebyte_internal_403_03_02_2026"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -288,
+        352
+      ],
+      "id": "8fcc4ed6-a93e-4589-8334-a930e77c5756",
+      "name": "POST Error Callback"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'error', message: 'Extraction failed' }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        352
+      ],
+      "id": "883cb628-1046-4cb5-96e5-6ded3c480071",
+      "name": "Respond Error"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $binary.Enter_report.fileName.split('.').pop().toLowerCase() }}",
+                    "rightValue": "pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f8bc9000-ec8b-4283-9351-b39b62726b66"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pdf"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "acd1d589-d62f-499f-a162-363446feda8a",
+                    "leftValue": "={{ $binary.Enter_report.fileName.split('.').pop().toLowerCase() }}",
+                    "rightValue": "png",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "png"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e885f886-96a2-4b1d-bfc2-dac8e2260eb0",
+                    "leftValue": "={{ $binary.Enter_report.fileName.split('.').pop().toLowerCase() }}",
+                    "rightValue": "jpeg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "jpeg"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "93fab640-5ac8-4c4d-bf03-fd75bce40ab4",
+                    "leftValue": "={{ $binary.Enter_report.fileName.split('.').pop().toLowerCase() }}",
+                    "rightValue": "jpg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "jpg"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1184,
+        224
+      ],
+      "id": "2aaadef5-dc87-4e7e-8463-349d7e8de224",
+      "name": "Switch2",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Extract medical lab report data with exact accuracy.\n\n**CRITICAL RULE - TEST NAMES:**\nExtract test names EXACTLY as written in the report:\n- \"TOTAL CHOLESTEROL\" → \"TOTAL CHOLESTEROL\" (not \"Cholesterol\")\n- \"WBC Count\" → \"WBC Count\" (not \"WBC\" or \"White Blood Cell\")\n- \"HDL CHOLESTEROL\" → \"HDL CHOLESTEROL\" (not \"HDL\")\n- Keep ALL words, abbreviations, capitalization, spacing\n- NO normalization, standardization, or abbreviation\n\n**EXTRACT:**\n\n**Patient:** patient_id, name, age (calculate present age using today's date from DOB if missing), dob, gender, address, contact\n\n**Lab:** lab_name, lab_no, lab_address, lab_phone, collection_date, received_date, report_date (YYYY-MM-DD format)\n\n**Tests (ALL tests from ALL pages):**\n1. **test_name**: EXACT as printed (see critical rule above)\n2. **test_code**: Test/CPT code if present\n3. **specimen**: Type (Blood, Serum, Urine, etc.)\n4. **result_value**: NUMBER for numeric, STRING for qualitative\n5. **unit**: Measurement unit (mg/dL, g/dL, %, etc.)\n6. **normalized_value**: Numeric conversion (null if non-numeric)\n7. **reference_range**: { \"low\": NUMBER, \"high\": NUMBER, \"unit\": STRING } or null\n8. **qualitative_result**: \"Positive\", \"Negative\", \"H\", \"L\", etc. or null\n9. **interpretation**: Clinical notes for this test or null\n10. **method**: Testing method or null\n11. **comments**: Additional notes or null\n12. **page**: Page number (integer)\n13. **confidence**: 0-1 score\n\n**CRITICAL: DO NOT extract reference tables, guidelines, or interpretation guides as test results**\n- Skip rows that show treatment guidelines (e.g., \"Low Risk\", \"Moderate Risk\", \"High Risk\")\n- Skip recommendation tables (e.g., \"Category A\", \"Category B\")\n- Skip footnotes and legends\n- Only extract ACTUAL patient test results with measured values\n- If a row has no actual measured result value, it's likely NOT a test result\n\n**Output JSON:**\n```json\n{\n  \"processing_state\": \"success\",\n  \"confidence\": 0.98,\n  \"errors\": [],\n  \"patient\": { \"patient_id\": \"...\", \"name\": \"...\", \"age\": \"45 years\", \"dob\": \"YYYY-MM-DD\", \"gender\": \"...\", \"address\": null, \"contact\": null },\n  \"lab\": { \"lab_name\": \"...\", \"lab_no\": \"...\", \"lab_address\": null, \"lab_phone\": \"...\", \"collection_date\": \"YYYY-MM-DD\", \"received_date\": \"YYYY-MM-DD\", \"report_date\": \"YYYY-MM-DD\" },\n  \"tests\": [\n    {\n      \"test_name\": \"TOTAL CHOLESTEROL\",\n      \"test_code\": null,\n      \"specimen\": \"Serum\",\n      \"result_value\": 180,\n      \"unit\": \"mg/dL\",\n      \"normalized_value\": 180,\n      \"reference_range\": { \"low\": 125, \"high\": 200, \"unit\": \"mg/dL\" },\n      \"qualitative_result\": null,\n      \"interpretation\": null,\n      \"method\": \"Enzymatic\",\n      \"comments\": null,\n      \"page\": 1,\n      \"confidence\": 0.99\n    }\n  ],\n  \"version\": \"1.0\",\n  \"extraction_timestamp\": \"2024-10-28T12:00:00Z\"\n}\n```\n\n**Rules:**\n- Extract ALL tests from ALL pages\n- Age should be calculated or identified properly and should be put. Age is always present in a report, either in years format or Date of birth format. If age is specified use that only, do not calculate. If it is not specified only then calculate.\n- Dates in YYYY-MM-DD format\n- All the single text key value pairs in the json should have first letter capital. \n- Identify the gender and if in tests the range is different for different gender then select based on the gender of patient\n- If the entire given input is not related to medical report, return everywhere as \"Not a medical data\"\n- Use \"No Data available\" for missing fields\n- Numeric values must be numbers, not strings\n- For \"<5.0\" → result_value: \"<5.0\", normalized_value: 5.0\n- For historical tests, keep original test_name, note date in comments\n- Process multi-page reports completely",
+        "inputType": "binary",
+        "binaryPropertyName": "Enter_report",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        224
+      ],
+      "id": "01576b52-0b8b-4dcc-ad37-eb1248364b83",
+      "name": "Analyze an image",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7IuCl2u6I0gTjEEL",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "text": "=Extract medical lab report data with exact accuracy.\n\n**CRITICAL RULE - TEST NAMES:**\nExtract test names EXACTLY as written in the report:\n- \"TOTAL CHOLESTEROL\" → \"TOTAL CHOLESTEROL\" (not \"Cholesterol\")\n- \"WBC Count\" → \"WBC Count\" (not \"WBC\" or \"White Blood Cell\")\n- \"HDL CHOLESTEROL\" → \"HDL CHOLESTEROL\" (not \"HDL\")\n- Keep ALL words, abbreviations, capitalization, spacing\n- NO normalization, standardization, or abbreviation\n\n**EXTRACT:**\n\n**Patient:** patient_id, name, age (calculate present age using today's date from DOB if missing), dob, gender, address, contact\n\n**Lab:** lab_name, lab_no, lab_address, lab_phone, collection_date, received_date, report_date (YYYY-MM-DD format)\n\n**Tests (ALL tests from ALL pages):**\n1. **test_name**: EXACT as printed (see critical rule above)\n2. **test_code**: Test/CPT code if present\n3. **specimen**: Type (Blood, Serum, Urine, etc.)\n4. **result_value**: NUMBER for numeric, STRING for qualitative\n5. **unit**: Measurement unit (mg/dL, g/dL, %, etc.)\n6. **normalized_value**: Numeric conversion (Null if non-numeric)\n7. **reference_range**: { \"low\": NUMBER, \"high\": NUMBER, \"unit\": STRING } or Null\n8. **qualitative_result**: \"Positive\", \"Negative\", \"H\", \"L\", etc. or Null\n9. **interpretation**: Clinical notes for this test or Null\n10. **method**: Testing method or Null\n11. **comments**: Additional notes or Null\n12. **page**: Page number (integer)\n13. **confidence**: 0-1 score\n\n**CRITICAL: DO NOT extract reference tables, guidelines, or interpretation guides as test results**\n- Skip rows that show treatment guidelines (e.g., \"Low Risk\", \"Moderate Risk\", \"High Risk\")\n- Skip recommendation tables (e.g., \"Category A\", \"Category B\")\n- Skip footnotes and legends\n- Only extract ACTUAL patient test results with measured values\n- If a row has no actual measured result value, it's likely NOT a test result\n\n**Output JSON:**\n```json\n{\n  \"processing_state\": \"success\",\n  \"confidence\": 0.98,\n  \"errors\": [],\n  \"patient\": { \"patient_id\": \"...\", \"name\": \"...\", \"age\": \"45 years\", \"dob\": \"YYYY-MM-DD\", \"gender\": \"...\", \"address\": Null, \"contact\": Null },\n  \"lab\": { \"lab_name\": \"...\", \"lab_no\": \"...\", \"lab_address\": Null, \"lab_phone\": \"...\", \"collection_date\": \"YYYY-MM-DD\", \"received_date\": \"YYYY-MM-DD\", \"report_date\": \"YYYY-MM-DD\" },\n  \"tests\": [\n    {\n      \"test_name\": \"TOTAL CHOLESTEROL\",\n      \"test_code\": Null,\n      \"specimen\": \"Serum\",\n      \"result_value\": 180,\n      \"unit\": \"mg/dL\",\n      \"normalized_value\": 180,\n      \"reference_range\": { \"low\": 125, \"high\": 200, \"unit\": \"mg/dL\" },\n      \"qualitative_result\": Null,\n      \"interpretation\": Null,\n      \"method\": \"Enzymatic\",\n      \"comments\": Null,\n      \"page\": 1,\n      \"confidence\": 0.99\n    }\n  ],\n  \"version\": \"1.0\",\n  \"extraction_timestamp\": \"2024-10-28T12:00:00Z\"\n}\n```\n\n**Rules:**\n- Extract ALL tests from ALL pages\n- Dates in YYYY-MM-DD format\n- Age should be calculated or identified properly and should be put. Age is always present in a report, either in years format or Date of birth format. If age is specified use that only, do not calculate. If it is not specified only then calculate.\n- All the json values should start with cpital letter.\n- Identify the gender and if in tests the range is different for different gender then select based on the gender of patient\n- If the entire given input is not related to medical report, return everywhere as \"Not a medical data\"\n- Use \"No Data available\" for missing fields\n- Numeric values must be numbers, not strings\n- For \"<5.0\" → result_value: \"<5.0\", normalized_value: 5.0\n- For historical tests, keep original test_name, note date in comments\n- Process multi-page reports completely",
+        "inputType": "binary",
+        "binaryPropertyName": "Enter_report",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        32
+      ],
+      "id": "d3fb57b9-4a00-418c-93a9-2a3d055c8d55",
+      "name": "Gemini Extract Report1",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "alwaysOutputData": false,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "l54jmg3cPa5r5dcm",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "connections": {
+    "Extract Report Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Gemini JSON": {
+      "main": [
+        [
+          {
+            "node": "Prepare LOINC Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare LOINC Lookup": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cache Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cache Query": {
+      "main": [
+        [
+          {
+            "node": "Check LOINC Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check LOINC Cache": {
+      "main": [
+        [
+          {
+            "node": "Identify Uncached Tests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Uncached Tests": {
+      "main": [
+        [
+          {
+            "node": "Has Uncached?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Uncached?": {
+      "main": [
+        [
+          {
+            "node": "Prepare LOINC Query",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge LOINC Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Prepare LOINC Query": {
+      "main": [
+        [
+          {
+            "node": "LOINC Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LOINC Lookup": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cache Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cache Insert": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cache Insert Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cache Insert Query": {
+      "main": [
+        [
+          {
+            "node": "Insert LOINC Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert LOINC Cache": {
+      "main": [
+        [
+          {
+            "node": "Merge LOINC Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge LOINC Data": {
+      "main": [
+        [
+          {
+            "node": "Build Callback Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Callback Payload": {
+      "main": [
+        [
+          {
+            "node": "POST to Callback URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST to Callback URL": {
+      "main": [
+        [
+          {
+            "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Error Callback": {
+      "main": [
+        [
+          {
+            "node": "POST Error Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST Error Callback": {
+      "main": [
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "Gemini Extract Report1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Error Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Clean Gemini JSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Error Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Extract Report1": {
+      "main": [
+        [
+          {
+            "node": "Clean Gemini JSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Error Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "0130a94e35064e856a33ba43d127249ccf7641d86bb7302dae4b4265c0bdd64b"
+  }
+}
